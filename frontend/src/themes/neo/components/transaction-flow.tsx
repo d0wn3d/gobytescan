@@ -10,10 +10,10 @@ import "@xyflow/react/dist/style.css";
 import { Link } from "@tanstack/react-router";
 import { Coins } from "lucide-react";
 import { memo, useEffect, useState } from "react";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ApiTransaction, ApiVIn, ApiVOut } from "@/lib/api/types";
-import { formatDuffs } from "@/lib/format";
+import { formatSatoshis } from "@/lib/format";
 import { Badge } from "@/themes/neo/components/ui/badge";
 
 type InputNodeData = {
@@ -84,7 +84,7 @@ const InputNode = memo(({ data }: NodeProps<InputNodeType>) => {
         ) : null}
       </div>
       <span className="shrink-0 font-mono text-[11px] tabular-nums">
-        {amount != null ? formatDuffs(amount) : "—"} <DashIcon />
+        {amount != null ? formatSatoshis(amount) : "—"} <GbxIcon />
       </span>
     </div>
   );
@@ -123,7 +123,7 @@ const OutputNode = memo(({ data }: NodeProps<OutputNodeType>) => {
         )}
       </div>
       <span className="shrink-0 font-mono text-[11px] tabular-nums">
-        {formatDuffs(amount)} <DashIcon />
+        {formatSatoshis(amount)} <GbxIcon />
       </span>
     </div>
   );

@@ -112,7 +112,7 @@ interface NotFoundStateProps {
   className?: string;
 }
 
-const RECENT_KEY = "dashscan:recent-searches";
+const RECENT_KEY = "gobytescan:recent-searches";
 
 function loadRecentsByCategory(category: string): NotFoundSuggestion[] {
   if (typeof window === "undefined") return [];

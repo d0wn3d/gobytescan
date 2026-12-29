@@ -5,7 +5,7 @@ import { Avatar } from "dash-ui-kit/react";
 import { CircleCheck, Server, ServerCrash, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Cell, Pie, PieChart } from "recharts";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import {
   type ChartConfig,
   ChartContainer,
@@ -343,7 +343,7 @@ export default function RedesignMasternodesListPage() {
         const stake = getMasternodeCollateral(row.type);
         return (
           <span className="font-mono text-sm font-medium tabular-nums text-accent">
-            {stake.toLocaleString()} <DashIcon />
+            {stake.toLocaleString()} <GbxIcon />
           </span>
         );
       },
@@ -368,7 +368,7 @@ export default function RedesignMasternodesListPage() {
             Masternodes
           </h1>
           <p className="text-sm text-muted-foreground">
-            Active and banned masternodes securing the Dash network.
+            Active and banned masternodes securing the GoByte network.
           </p>
         </header>
 
@@ -569,8 +569,6 @@ export default function RedesignMasternodesListPage() {
   );
 }
 
-function getMasternodeCollateral(type: string): number {
-  const t = type.toLowerCase();
-  if (t === "evo" || t === "evolution" || t === "highperformance") return 4000;
+function getMasternodeCollateral(_type: string): number {
   return 1000;
 }

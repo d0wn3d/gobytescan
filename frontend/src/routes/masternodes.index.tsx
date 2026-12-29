@@ -16,7 +16,7 @@ export const Route = createFileRoute("/masternodes/")({
   validateSearch: paginationSearchSchema,
   component: MasternodesListRoute,
   head: () => ({
-    meta: [{ title: "Masternodes | Dashscan" }],
+    meta: [{ title: "Masternodes | GoByteScan" }],
   }),
   loader: ({ context }) =>
     prefetchSsrData(context.queryClient, [

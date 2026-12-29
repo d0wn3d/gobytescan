@@ -1,8 +1,8 @@
 <div align="center">
 
-# Dashscan Web App
+# GoByteScan Web App
 
-**Blockchain explorer for the [Dash](https://www.dash.org/) network**
+**Blockchain explorer for the GoByte network**
 
 Browse blocks, transactions, masternodes, wallet addresses.
 

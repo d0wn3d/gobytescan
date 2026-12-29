@@ -6,7 +6,6 @@ import {
   Globe2,
   ServerCrash,
   ShieldAlert,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -168,28 +167,6 @@ export function MasternodesFilterBar({
           </ToggleGroupItem>
           <ToggleGroupItem value="other" aria-label="Other">
             Other
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </FilterGroup>
-
-      <FilterGroup label="Type" icon={<Sparkles className="size-3.5" />}>
-        <ToggleGroup
-          type="multiple"
-          value={filters.types}
-          onValueChange={(v) => set("types", v as TypeBucket[])}
-          variant="outline"
-          size="sm"
-          spacing={4}
-        >
-          <ToggleGroupItem value="regular" aria-label="Regular">
-            Regular
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="evo"
-            aria-label="Evo"
-            className="data-[state=on]:bg-accent-violet/15 data-[state=on]:text-[color:var(--accent-violet)] data-[state=on]:border-[color:var(--accent-violet)]/40"
-          >
-            Evo
           </ToggleGroupItem>
         </ToggleGroup>
       </FilterGroup>

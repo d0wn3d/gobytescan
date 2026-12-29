@@ -6,9 +6,7 @@ import {
   CircleCheck,
   Globe,
   MapPin,
-  Server,
   ServerCrash,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
@@ -24,7 +22,6 @@ import {
   allMasternodesGeoQueryOptions,
   type MasternodeGeoPoint,
 } from "@/lib/api/masternodes";
-import { getMnTypeBucket } from "@/lib/format";
 import { appStore } from "@/lib/store";
 import {
   Card,
@@ -40,7 +37,7 @@ import { countryFlagEmoji, countryName } from "./iso-codes";
 import { MasternodeMapCanvas } from "./map-canvas";
 
 type MapStatusFilter = "all" | "enabled" | "disabled";
-type MapTypeFilter = "all" | "evolution" | "regular";
+
 
 export { CountryLegend } from "./country-legend";
 export { MasternodeMapCanvas } from "./map-canvas";
@@ -63,7 +60,6 @@ export function MasternodeMap({
     MasternodeGeoPoint[] | null
   >(null);
   const [statusFilter, setStatusFilter] = useState<MapStatusFilter>("all");
-  const [typeFilter, setTypeFilter] = useState<MapTypeFilter>("all");
   const isControlled = controlledCountry !== undefined;
   const selectedCountry = isControlled ? controlledCountry : internalCountry;
   const setSelectedCountry = useCallback(
@@ -82,12 +78,8 @@ export function MasternodeMap({
       result = result.filter((p) => p.status.toUpperCase() === "ENABLED");
     else if (statusFilter === "disabled")
       result = result.filter((p) => p.status.toUpperCase() !== "ENABLED");
-    if (typeFilter === "evolution")
-      result = result.filter((p) => getMnTypeBucket(p.type) === "evo");
-    else if (typeFilter === "regular")
-      result = result.filter((p) => getMnTypeBucket(p.type) === "regular");
     return result;
-  }, [allPoints, statusFilter, typeFilter]);
+  }, [allPoints, statusFilter]);
   const points = useMemo(() => {
     if (!selectedCountry) return statusFilteredPoints;
     return statusFilteredPoints.filter(
@@ -109,12 +101,6 @@ export function MasternodeMap({
     if (!value) return;
     setClusterLeaves(null);
     setStatusFilter(value as MapStatusFilter);
-  }, []);
-
-  const handleTypeFilterChange = useCallback((value: string) => {
-    if (!value) return;
-    setClusterLeaves(null);
-    setTypeFilter(value as MapTypeFilter);
   }, []);
 
   const isPage = variant === "page";
@@ -217,33 +203,6 @@ export function MasternodeMap({
                   >
                     <ServerCrash className="size-3" />
                     Disabled
-                  </ToggleGroupItem>
-                </ToggleGroup>
-                <ToggleGroup
-                  type="single"
-                  value={typeFilter}
-                  onValueChange={handleTypeFilterChange}
-                  variant="outline"
-                  size="sm"
-                >
-                  <ToggleGroupItem value="all" aria-label="All types">
-                    <Globe className="size-3" />
-                    All
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    value="evolution"
-                    aria-label="Evolution masternodes"
-                    className="data-[state=on]:bg-accent-violet/15 data-[state=on]:text-[color:var(--accent-violet)] data-[state=on]:border-[color:var(--accent-violet)]/40"
-                  >
-                    <Sparkles className="size-3" />
-                    Evolution
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    value="regular"
-                    aria-label="Regular masternodes"
-                  >
-                    <Server className="size-3" />
-                    Regular
                   </ToggleGroupItem>
                 </ToggleGroup>
               </div>

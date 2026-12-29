@@ -36,21 +36,21 @@ function compactToHourly(points: [number, number][]): DataPoint[] {
 // ── Current providers ─────────────────────────────────────────────────────────
 
 const coingeckoCurrent = async (currency: Currency): Promise<CurrentData> => {
-  const data = await fetchJson<{ dash?: Record<string, number> }>(
-    `https://api.coingecko.com/api/v3/simple/price?ids=dash&vs_currencies=${currency}&include_market_cap=true&include_24hr_vol=true`,
+  const data = await fetchJson<{ gobyte?: Record<string, number> }>(
+    `https://api.coingecko.com/api/v3/simple/price?ids=gobyte&vs_currencies=${currency}&include_market_cap=true&include_24hr_vol=true`,
     'CoinGecko',
   );
 
-  const dash = data.dash;
+  const gobyte = data.gobyte;
 
-  if (dash?.[currency] == null) {
-    throw new Error(`CoinGecko returned no ${currency} price for dash`);
+  if (gobyte?.[currency] == null) {
+    throw new Error(`CoinGecko returned no ${currency} price for gobyte`);
   }
 
   return {
-    price: dash[currency],
-    marketCap: dash[`${currency}_market_cap`] ?? null,
-    volume: dash[`${currency}_24h_vol`] ?? null,
+    price: gobyte[currency],
+    marketCap: gobyte[`${currency}_market_cap`] ?? null,
+    volume: gobyte[`${currency}_24h_vol`] ?? null,
   };
 };
 
@@ -74,18 +74,19 @@ const krakenLastPrice = async (pair: string): Promise<number> => {
   return price;
 };
 
-// Kraken quotes DASH against USD and EUR only, so BTC has to go through a cross.
+// Kraken does not list GoByte; keep the fallback wired to GBXUSD so it fails
+// over cleanly if a market ever appears.
 const krakenCurrentPrice = async (currency: Currency): Promise<number> => {
   if (currency === 'usd') {
-    return await krakenLastPrice('DASHUSD');
+    return await krakenLastPrice('GBXUSD');
   }
 
-  const [dashUsd, btcUsd] = await Promise.all([
-    krakenLastPrice('DASHUSD'),
+  const [gbxUsd, btcUsd] = await Promise.all([
+    krakenLastPrice('GBXUSD'),
     krakenLastPrice('XBTUSD'),
   ]);
 
-  return dashUsd / btcUsd;
+  return gbxUsd / btcUsd;
 };
 
 // ── Historical providers ──────────────────────────────────────────────────────
@@ -96,12 +97,12 @@ const coingeckoHistoricalChart = async (currency: Currency): Promise<MarketChart
     market_caps?: [number, number][];
     total_volumes?: [number, number][];
   }>(
-    `https://api.coingecko.com/api/v3/coins/dash/market_chart?vs_currency=${currency}&days=1`,
+    `https://api.coingecko.com/api/v3/coins/gobyte/market_chart?vs_currency=${currency}&days=1`,
     'CoinGecko',
   );
 
   if (data.prices == null) {
-    throw new Error('CoinGecko returned no chart for dash');
+    throw new Error('CoinGecko returned no chart for gobyte');
   }
 
   return {
@@ -115,7 +116,7 @@ const krakenHistoricalUsd = async (): Promise<MarketChart> => {
   const data = await fetchJson<{
     error?: string[];
     result?: Record<string, [number, string, string, string, string, string, string, number][] | number>;
-  }>('https://api.kraken.com/0/public/OHLC?pair=DASHUSD&interval=60', 'Kraken');
+  }>('https://api.kraken.com/0/public/OHLC?pair=GBXUSD&interval=60', 'Kraken');
 
   if (data.error != null && data.error.length > 0) {
     throw new Error(`Kraken error: ${data.error.join(', ')}`);
@@ -127,7 +128,7 @@ const krakenHistoricalUsd = async (): Promise<MarketChart> => {
   const candles = Array.isArray(entry?.[1]) ? entry[1] : null;
 
   if (candles == null || candles.length === 0) {
-    throw new Error('Kraken returned no candles for DASHUSD');
+    throw new Error('Kraken returned no candles for GBXUSD');
   }
 
   const window = candles.slice(-24);
@@ -257,7 +258,7 @@ export default class MarketService {
         () => coingeckoHistoricalChart(currency),
       );
     } catch {
-      // Kraken carries DASHUSD candles only.
+      // Kraken carries GBXUSD candles only.
     }
 
     if (currency !== 'usd') {

@@ -22,7 +22,6 @@ export interface ApiBlock {
   timestamp: string;
   txCount: number;
   size: number;
-  creditPoolBalance: number;
   difficulty: number;
   merkleRoot: string;
   previousBlockHash: string;
@@ -52,11 +51,6 @@ export interface ApiOutPoint {
   vOut: number;
 }
 
-export interface ApiOutput {
-  satoshis: string;
-  script: string;
-}
-
 export interface ApiQfCommit {
   version: number;
   llmqType: number;
@@ -67,12 +61,6 @@ export interface ApiQfCommit {
   quorumPublicKey: string;
   quorumVvecHash: string;
   quorumSig: string;
-  sig: string;
-}
-
-export interface ApiMnHfSignal {
-  versionBit: number;
-  quorumHash: string;
   sig: string;
 }
 
@@ -89,9 +77,6 @@ export interface ApiProRegTxPayload {
   operatorReward: number;
   scriptPayout: string;
   inputsHash: string;
-  platformNodeID: string;
-  platformP2PPort: number;
-  platformHTTPPort: number;
   payloadSig: string;
 }
 
@@ -103,9 +88,6 @@ export interface ApiProUpServTxPayload {
   port: number;
   scriptOperatorPayout: string;
   inputsHash: string;
-  platformNodeID: string;
-  platformP2PPort: number;
-  platformHTTPPort: number;
   payloadSig: string;
 }
 
@@ -135,7 +117,6 @@ export interface ApiCbTxPayload {
   merkleRootQuorums: string | null;
   bestCLHeightDiff: string | null;
   bestCLSignature: string | null;
-  creditPoolBalance: string | null;
 }
 
 export interface ApiQcTxPayload {
@@ -144,36 +125,13 @@ export interface ApiQcTxPayload {
   commitment: ApiQfCommit;
 }
 
-export interface ApiMnHfTxPayload {
-  version: number;
-  commitment: ApiMnHfSignal;
-}
-
-export interface ApiAssetLockTxPayload {
-  version: number;
-  count: number;
-  outputs: ApiOutput[];
-}
-
-export interface ApiAssetUnlockTxPayload {
-  version: number;
-  index: string;
-  fee: number;
-  requestedHeight: number;
-  quorumHash: string;
-  quorumSig: string;
-}
-
 export type ApiExtraPayload =
   | ApiProRegTxPayload
   | ApiProUpServTxPayload
   | ApiProUpRegTxPayload
   | ApiProUpRevTxPayload
   | ApiCbTxPayload
-  | ApiQcTxPayload
-  | ApiMnHfTxPayload
-  | ApiAssetLockTxPayload
-  | ApiAssetUnlockTxPayload;
+  | ApiQcTxPayload;
 
 export interface ApiTransaction {
   hash: string;

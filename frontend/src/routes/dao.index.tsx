@@ -12,7 +12,7 @@ const ClassicDaoPage = lazy(() => import("@/themes/dash/pages/dao"));
 export const Route = createFileRoute("/dao/")({
   component: DaoRoute,
   head: () => ({
-    meta: [{ title: "DAO | Dashscan" }],
+    meta: [{ title: "DAO | GoByteScan" }],
   }),
   loader: ({ context }) =>
     prefetchSsrData(context.queryClient, [

@@ -23,10 +23,8 @@ export default class BlockReward {
   static fromRPC({height, subsidy, totalfee}: BlockStatsRPC, payments: MasternodePaymentsRPC | undefined, {total, superblock}: Coinbase): BlockReward {
     const masternodes = payments?.masternodes ?? [];
     const masternode = masternodes.reduce((acc, mn) => acc + mn.amount, 0);
-    const platform = masternodes
-      .flatMap((mn) => mn.payees)
-      .filter((payee) => payee.script === '6a')
-      .reduce((acc, payee) => acc + payee.amount, 0);
+    // GoByte 0.16 has no Evolution Platform credit pool.
+    const platform = 0;
 
     return new BlockReward(height, subsidy, totalfee, subsidy + totalfee - masternode, masternode, platform, superblock ? Math.max(total - subsidy - totalfee, 0) : 0);
   }

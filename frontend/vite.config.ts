@@ -32,8 +32,8 @@ const publicHtmlRouteRules = Object.fromEntries(
 
 export default defineConfig(({ command }) => ({
   define: {
-    "process.env.DASHSCAN_API_URL": JSON.stringify(
-      process.env.DASHSCAN_API_URL,
+    "process.env.GOBYTESCAN_API_URL": JSON.stringify(
+      process.env.GOBYTESCAN_API_URL,
     ),
     "process.env.NETWORK": JSON.stringify(process.env.NETWORK),
   },

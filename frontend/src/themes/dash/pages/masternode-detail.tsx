@@ -234,7 +234,7 @@ export default function ClassicMasternodeDetailPage({
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="flex size-14 items-center justify-center rounded-full bg-accent/10">
-                  <img src="/images/dash-logo.svg" alt="" className="size-7" />
+                  <img src="/icons/gobyte.png" alt="" className="size-7" />
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">
@@ -242,7 +242,7 @@ export default function ClassicMasternodeDetailPage({
                   </p>
                   <div className="mt-1 flex items-center gap-2">
                     <p className="text-3xl font-extrabold tracking-tight text-[#10213f]">
-                      — <span className="text-muted-foreground">Dash</span>
+                      — <span className="text-muted-foreground">GoByte</span>
                     </p>
                   </div>
                 </div>

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/blocks/")({
   loaderDeps: ({ search: { superblock } }) => ({ superblock }),
   component: BlocksListRoute,
   head: () => ({
-    meta: [{ title: "Blocks | Dashscan" }],
+    meta: [{ title: "Blocks | GoByteScan" }],
   }),
   loader: ({ context, deps: { superblock } }) =>
     prefetchSsrData(context.queryClient, [

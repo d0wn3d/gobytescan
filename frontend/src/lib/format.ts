@@ -1,6 +1,6 @@
 import type { ApiTransaction, ApiVOut } from "@/lib/api/types";
 
-export const DUFFS_PER_DASH = 100_000_000;
+export const SATOSHIS_PER_GBX = 100_000_000;
 
 export function addressNetAmount(
   tx: Pick<ApiTransaction, "vIn" | "vOut">,
@@ -19,10 +19,10 @@ export function addressNetAmount(
   return received - spent;
 }
 
-export function formatDash(duffs: number): string {
-  const dash = duffs / DUFFS_PER_DASH;
-  if (dash >= 1) return `${dash.toFixed(2)} DASH`;
-  return `${dash.toFixed(4)} DASH`;
+export function formatGbx(satoshis: number): string {
+  const gbx = satoshis / SATOSHIS_PER_GBX;
+  if (gbx >= 1) return `${gbx.toFixed(2)} GBX`;
+  return `${gbx.toFixed(4)} GBX`;
 }
 
 export function sumVOut(vOut: ApiVOut[] | undefined | null): number {
@@ -30,8 +30,8 @@ export function sumVOut(vOut: ApiVOut[] | undefined | null): number {
   return vOut.reduce((sum, out) => sum + (out.value ?? 0), 0);
 }
 
-export function formatDuffs(duffs: number, decimals = 8): string {
-  return (duffs / DUFFS_PER_DASH).toFixed(decimals);
+export function formatSatoshis(satoshis: number, decimals = 8): string {
+  return (satoshis / SATOSHIS_PER_GBX).toFixed(decimals);
 }
 
 export function formatCompactUsd(value: number): string {
@@ -48,19 +48,12 @@ export function formatCompactUsdShort(value: number): string {
   return `$${Math.round(value)}`;
 }
 
-export function getMnTypeBadgeStyle(type: string): string {
-  const t = type.toLowerCase();
-  if (t === "evo" || t === "evolution" || t === "highperformance") {
-    return "border-accent bg-[#4C7EFF1F] text-accent";
-  }
+export function getMnTypeBadgeStyle(_type: string): string {
   return "border-border bg-muted/50 text-muted-foreground";
 }
 
-export function getMnTypeLabel(type: string): string {
-  const t = type.toLowerCase();
-  if (t === "evo" || t === "highperformance") return "Evolution";
-  if (t === "regular") return "Regular";
-  return type;
+export function getMnTypeLabel(_type: string): string {
+  return "Regular";
 }
 
 export function getMnStatusBadgeStyle(status: string): string {
@@ -78,7 +71,7 @@ export function getMnStatusLabel(status: string): string {
 }
 
 export type MnStatusBucket = "enabled" | "banned" | "other";
-export type MnTypeBucket = "regular" | "evo";
+export type MnTypeBucket = "regular";
 
 export function getMnStatusBucket(status: string): MnStatusBucket {
   const s = status.toUpperCase();
@@ -87,11 +80,8 @@ export function getMnStatusBucket(status: string): MnStatusBucket {
   return "other";
 }
 
-export function getMnTypeBucket(type: string): MnTypeBucket {
-  const t = type.toLowerCase();
-  return t === "evo" || t === "evolution" || t === "highperformance"
-    ? "evo"
-    : "regular";
+export function getMnTypeBucket(_type: string): MnTypeBucket {
+  return "regular";
 }
 
 export function getIp(address: string): string {
@@ -125,9 +115,6 @@ const TX_TYPE_BY_NAME: Record<string, number> = {
   PROVIDER_UPDATE_REVOCATION: 4,
   COINBASE: 5,
   QUORUM_COMMITMENT: 6,
-  MASTERNODE_HARD_FORK_SIGNAL: 7,
-  ASSET_LOCK: 8,
-  ASSET_UNLOCK: 9,
 };
 
 export function txTypeNum(type: string | number | null | undefined): number {
@@ -144,9 +131,6 @@ const TX_TYPE_LABELS: Record<number, string> = {
   4: "Provider Update Revoke",
   5: "Coinbase",
   6: "Quorum Commitment",
-  7: "Future",
-  8: "Asset Lock",
-  9: "Asset Unlock",
 };
 
 export function getTxTypeLabel(
@@ -164,9 +148,6 @@ const TX_TYPE_STYLES: Record<number, string> = {
   4: "border-red-500 bg-red-500/12 text-red-500",
   5: "border-amber-500 bg-amber-500/12 text-amber-500",
   6: "border-cyan-500 bg-cyan-500/12 text-cyan-500",
-  7: "border-slate-500 bg-slate-500/12 text-slate-500",
-  8: "border-emerald-500 bg-emerald-500/12 text-emerald-500",
-  9: "border-teal-500 bg-teal-500/12 text-teal-500",
 };
 
 export function getTxTypeBadgeStyle(

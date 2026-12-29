@@ -3,7 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useStore } from "@tanstack/react-store";
 import { Activity, Info, Trophy, Users } from "lucide-react";
 import { useMemo } from "react";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
@@ -21,7 +21,7 @@ import type {
   ApiAddressActivityEntry,
   ApiAddressBalanceEntry,
 } from "@/lib/api/types";
-import { DUFFS_PER_DASH, formatCompact, formatCompactUsd } from "@/lib/format";
+import { SATOSHIS_PER_GBX, formatCompact, formatCompactUsd } from "@/lib/format";
 import { appStore } from "@/lib/store";
 import { useTableViewMode } from "@/lib/use-table-view-mode";
 import {
@@ -286,11 +286,11 @@ export default function RedesignAddressesPage() {
       header: "Balance",
       cell: (row) => {
         const balanceDash =
-          row.balance != null ? Number(row.balance) / DUFFS_PER_DASH : 0;
+          row.balance != null ? Number(row.balance) / SATOSHIS_PER_GBX : 0;
         return (
           <div className="flex flex-col items-end gap-0.5">
             <span className="font-mono text-sm font-medium tabular-nums text-accent">
-              {formatCompact(balanceDash)} <DashIcon />
+              {formatCompact(balanceDash)} <GbxIcon />
             </span>
             <span className="text-xs text-muted-foreground">
               {usdPrice?.usd != null

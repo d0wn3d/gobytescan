@@ -12,6 +12,8 @@ use dashcore::secp256k1::rand::Rng;
 use dashcore::secp256k1::rand;
 use tracing::{debug, info};
 
+use crate::gobyte;
+
 pub struct P2PClient {
     address: SocketAddr,
     network: Network,
@@ -41,7 +43,7 @@ pub struct PeerInfo {
 }
 
 impl P2PClient {
-    /// Connect to a Dash peer and perform the version/verack handshake, using
+    /// Connect to a GoByte peer and perform the version/verack handshake, using
     /// the default timeouts (suited to block streaming).
     pub fn connect(address: SocketAddr, network: Network) -> Result<Self, P2PError> {
         Self::connect_with(
@@ -99,7 +101,7 @@ impl P2PClient {
     /// Ask this peer for the addresses it knows about (`getaddr`).
     ///
     /// Uses the v1 `getaddr`/`addr` exchange (universally supported, unlike
-    /// BIP155 `sendaddrv2` which Dash Core's protocol may not recognize and can
+    /// BIP155 `sendaddrv2` which GoByte Core's protocol may not recognize and can
     /// disconnect on). Any `addrv2` the peer volunteers is still accepted.
     /// Collects replies until `max_addrs` is reached, the socket goes idle for
     /// `idle_timeout`, or the overall `deadline` elapses — whichever comes
@@ -227,7 +229,7 @@ impl P2PClient {
             while batch.len() < chunk.len() {
                 match self.recv()? {
                     message::NetworkMessage::Block(blk) => {
-                        let hash = blk.block_hash();
+                        let hash = gobyte::block_hash(&blk.header);
                         let height = hash_to_height
                             .get(&hash)
                             .copied()
@@ -306,7 +308,7 @@ impl P2PClient {
                         );
 
                         for header in &headers {
-                            hashes.push(header.block_hash());
+                            hashes.push(gobyte::block_hash(header));
                         }
                         break;
                     }
@@ -329,7 +331,7 @@ impl P2PClient {
 
     fn send(&mut self, payload: message::NetworkMessage) -> Result<(), P2PError> {
         let msg = message::RawNetworkMessage {
-            magic: self.network.magic(),
+            magic: gobyte::message_magic(self.network),
             payload,
         };
         self.stream
@@ -413,11 +415,11 @@ impl P2PClient {
         let addr_recv = address::Address::new(&self.address, constants::ServiceFlags::NONE);
         let addr_from = address::Address::new(&my_address, constants::ServiceFlags::NONE);
         let nonce: u64 = rand::rng().random();
-        let user_agent = String::from("/dashscan:0.1/");
+        let user_agent = String::from("/gobytescan:0.1/");
         let start_height: i32 = 0;
         let mn_auth_challenge: [u8; 32] = rand::random();
 
-        message::NetworkMessage::Version(message_network::VersionMessage::new(
+        let mut version = message_network::VersionMessage::new(
             services,
             timestamp as i64,
             addr_recv,
@@ -427,7 +429,11 @@ impl P2PClient {
             start_height,
             false,
             mn_auth_challenge,
-        ))
+        );
+        // rust-dashcore defaults to a newer Dash protocol version; GoByte
+        // Core 0.16.2.x speaks 70211 (proto 70219 in newer source builds).
+        version.version = gobyte::PROTOCOL_VERSION;
+        message::NetworkMessage::Version(version)
     }
 }
 

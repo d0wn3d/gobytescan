@@ -16,7 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import { Button } from "@/components/ui/button";
 import { blocksQueryOptions } from "@/lib/api/blocks";
 import { chainStatsQueryOptions } from "@/lib/api/chain";
@@ -176,7 +176,7 @@ export default function RedesignDaoPage() {
 
   const currentHeight = blockData?.resultSet?.[0]?.height ?? 0;
   const masternodeCount = mnData?.pagination?.total ?? 0;
-  const requiredVotes = getRequiredVotes(masternodeCount);
+  const requiredVotes = getRequiredVotes(masternodeCount, network);
   const blockTimeMs = chainStats?.blockTime ?? null;
   const msUntilVoteCutoff = getMsUntilVotingDeadline(
     currentHeight,
@@ -417,7 +417,7 @@ export default function RedesignDaoPage() {
           return <span className="text-muted-foreground">—</span>;
         return (
           <span className="font-mono text-sm font-medium tabular-nums text-accent">
-            {amount.toLocaleString()} <DashIcon />
+            {amount.toLocaleString()} <GbxIcon />
           </span>
         );
       },
@@ -441,7 +441,7 @@ export default function RedesignDaoPage() {
             <CardHeader>
               <CardDescription>Available Budget</CardDescription>
               <CardTitle className="text-2xl tabular-nums text-accent">
-                {availableBudget.toFixed(1)} <DashIcon />
+                {availableBudget.toFixed(1)} <GbxIcon />
               </CardTitle>
               <CardAction>
                 <div className="flex size-9 items-center justify-center rounded-full bg-accent/12 [&_svg]:text-accent">
@@ -454,7 +454,7 @@ export default function RedesignDaoPage() {
             <CardHeader>
               <CardDescription>Total Proposals</CardDescription>
               <CardTitle className="text-2xl tabular-nums text-accent">
-                {proposalCount.toLocaleString()} ({totalRequested} <DashIcon />)
+                {proposalCount.toLocaleString()} ({totalRequested} <GbxIcon />)
               </CardTitle>
               <CardAction>
                 <div className="flex size-9 items-center justify-center rounded-full bg-accent/12 [&_svg]:text-accent">
@@ -469,7 +469,7 @@ export default function RedesignDaoPage() {
               <CardTitle className="text-2xl tabular-nums text-accent">
                 {votingOpen ? totalRequested : enoughFundsTotal }{" "}
                 <span className="text-muted-foreground text-base">
-                  / {availableBudget.toFixed(1)} <DashIcon />
+                  / {availableBudget.toFixed(1)} <GbxIcon />
                 </span>
               </CardTitle>
               <CardAction>
@@ -543,19 +543,19 @@ export default function RedesignDaoPage() {
                 </DetailRow>
                 <DetailRow label="Remaining budget" className="border-b-0 pb-0">
                   <span className="font-mono tabular-nums">
-                    {Math.round(remainingBudget).toLocaleString()} <DashIcon />
+                    {Math.round(remainingBudget).toLocaleString()} <GbxIcon />
                   </span>
                 </DetailRow>
                 <DetailRow label="Passes voting" className="border-b-0 pb-0">
                   <span className="font-mono tabular-nums">
                     {enoughVotesProposalCount} proposals ·{" "}
-                    {Math.round(enoughVotesTotal).toLocaleString()} <DashIcon />
+                    {Math.round(enoughVotesTotal).toLocaleString()} <GbxIcon />
                   </span>
                 </DetailRow>
                 <DetailRow label="Enough funds for" className="border-b-0 pb-0">
                   <span className="font-mono tabular-nums">
                     {enoughFundsProposalCount} proposals ·{" "}
-                    {Math.round(enoughFundsTotal).toLocaleString()} <DashIcon />
+                    {Math.round(enoughFundsTotal).toLocaleString()} <GbxIcon />
                   </span>
                 </DetailRow>
               </dl>

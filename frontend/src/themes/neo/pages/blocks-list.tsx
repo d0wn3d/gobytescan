@@ -275,7 +275,7 @@ export default function RedesignBlocksListPage() {
             Blocks
           </h1>
           <p className="text-sm text-muted-foreground">
-            Latest blocks on the Dash network.
+            Latest blocks on the GoByte network.
           </p>
         </header>
 

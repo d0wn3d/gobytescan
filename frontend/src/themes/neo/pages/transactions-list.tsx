@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import { Button } from "@/components/ui/button";
 import {
   type ChartConfig,
@@ -52,7 +52,7 @@ import {
 import type { ApiTransaction } from "@/lib/api/types";
 import {
   formatCompact,
-  formatDuffs,
+  formatSatoshis,
   formatRelativeTime,
   sumVOut,
 } from "@/lib/format";
@@ -312,7 +312,7 @@ export default function RedesignTransactionsListPage() {
       cell: (row) => (
         <div className="flex flex-col items-end gap-0.5">
           <span className="font-mono text-sm font-medium tabular-nums text-accent">
-            {formatDuffs(sumVOut(row.vOut))} <DashIcon />
+            {formatSatoshis(sumVOut(row.vOut))} <GbxIcon />
           </span>
           <span className="whitespace-nowrap text-xs text-muted-foreground">
             {row.timestamp ? formatRelativeTime(row.timestamp) : "—"}
@@ -330,7 +330,7 @@ export default function RedesignTransactionsListPage() {
             Transactions
           </h1>
           <p className="text-sm text-muted-foreground">
-            All on-chain transactions across the Dash network.
+            All on-chain transactions across the GoByte network.
           </p>
         </header>
 
@@ -559,9 +559,6 @@ const TX_TYPE_OPTIONS: { value: TransactionTypeFilter; label: string }[] = [
   { value: "PROVIDER_UPDATE_REVOCATION", label: "Provider Revocation" },
   { value: "COINBASE", label: "Coinbase" },
   { value: "QUORUM_COMMITMENT", label: "Quorum Commitment" },
-  { value: "MASTERNODE_HARD_FORK_SIGNAL", label: "MN Hard Fork Signal" },
-  { value: "ASSET_LOCK", label: "Asset Lock" },
-  { value: "ASSET_UNLOCK", label: "Asset Unlock" },
 ];
 
 const TX_TYPE_NONE = "__none__";

@@ -74,6 +74,6 @@ export async function apiFetch(
 
 export function getBaseUrl(_network: Network): string {
   return (
-    process.env.DASHSCAN_API_URL ?? "https://testnet.dashscan.pshenmic.dev"
+    process.env.GOBYTESCAN_API_URL ?? "http://localhost:3005"
   );
 }

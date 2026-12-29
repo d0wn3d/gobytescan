@@ -11,7 +11,7 @@ pub struct Config {
     pub p2p_port: u16,
     pub network: Network,
     pub start_height: i64,
-    pub zmq_url: String,
+    pub zmq_url: Option<String>,
     pub database_url: String,
     pub redis_url: String,
     pub poll_interval_secs: u64,
@@ -28,10 +28,10 @@ pub struct Config {
 
 pub fn superblock_interval(network: Network) -> i64 {
     match network {
-        Network::Mainnet => 16616,
+        Network::Mainnet => 17280,
         Network::Testnet => 24,
         Network::Devnet => 24,
-        Network::Regtest => 20,
+        Network::Regtest => 10,
     }
 }
 
@@ -51,7 +51,7 @@ impl Config {
                 .unwrap_or_else(|_| "mainnet".to_string())
                 .parse()
                 .expect("Invalid network value"),
-            zmq_url: env::var("CORE_ZMQ_URL").expect("CORE_ZMQ_URL must be set (tcp://....)"),
+            zmq_url: env::var("CORE_ZMQ_URL").ok().filter(|s| !s.is_empty()),
             database_url: env::var("DATABASE_URL").expect("DATABASE_URL must be set"),
             redis_url: env::var("REDIS_URL").expect("REDIS_URL must be set (redis://...)"),
             start_height: env::var("START_HEIGHT")

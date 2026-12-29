@@ -77,7 +77,7 @@ const CATEGORY_STYLES: Record<
   },
 };
 
-const RECENT_KEY = "dashscan:recent-searches";
+const RECENT_KEY = "gobytescan:recent-searches";
 const RECENT_MAX = 5;
 
 type RecentItem = {

@@ -21,7 +21,7 @@ import {
 import { blockQueryOptions } from "@/lib/api/blocks";
 import { transactionsByHeightQueryOptions } from "@/lib/api/transactions";
 import {
-  formatDuffs,
+  formatSatoshis,
   formatRelativeTime,
   getTxTypeBadgeStyle,
   getTxTypeLabel,
@@ -214,7 +214,7 @@ export default function ClassicBlockDetailPage({
             </div>
             <div className="flex items-center gap-4 rounded-2xl border border-border px-4 py-4 sm:px-6 sm:py-[22px]">
               <div className="flex size-14 items-center justify-center rounded-full border border-accent/12 text-accent">
-                <img src="/images/dash-logo.svg" alt="" className="size-7" />
+                <img src="/icons/gobyte.png" alt="" className="size-7" />
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">
@@ -331,7 +331,7 @@ export default function ClassicBlockDetailPage({
                       </Badge>
                     </td>
                     <td className="border-y border-border bg-secondary/50 px-3 py-2 text-right transition-colors group-hover:bg-accent/10">
-                      <span>{formatDuffs(sumVOut(tx.vOut))} DASH</span>
+                      <span>{formatSatoshis(sumVOut(tx.vOut))} GBX</span>
                     </td>
                     <td className="rounded-r-xl border-y border-r border-border bg-secondary/50 px-3 py-2 text-right transition-colors group-hover:bg-accent/10">
                       <span className="inline-flex size-8 items-center justify-center rounded-full border border-accent/20 font-medium text-accent">

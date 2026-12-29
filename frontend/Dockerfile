@@ -3,9 +3,9 @@ WORKDIR /app
 
 # vite.config.ts inlines these via `define`, so they are baked in at build time
 # and cannot be changed by the runtime environment.
-ARG DASHSCAN_API_URL
+ARG GOBYTESCAN_API_URL
 ARG NETWORK
-ENV DASHSCAN_API_URL=$DASHSCAN_API_URL
+ENV GOBYTESCAN_API_URL=$GOBYTESCAN_API_URL
 ENV NETWORK=$NETWORK
 
 COPY yarn.lock /app/yarn.lock

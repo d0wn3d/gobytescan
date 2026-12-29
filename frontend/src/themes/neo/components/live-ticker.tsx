@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeftRight, Radio, Zap } from "lucide-react";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import type { ApiTransaction } from "@/lib/api/types";
-import { formatDuffs, sumVOut } from "@/lib/format";
+import { formatSatoshis, sumVOut } from "@/lib/format";
 
 function truncateHash(hash: string, head = 8, tail = 6) {
   if (hash.length <= head + tail + 1) return hash;
@@ -15,7 +15,7 @@ function isInstantLocked(tx: ApiTransaction) {
 }
 
 function TickerItem({ tx }: { tx: ApiTransaction }) {
-  const amount = formatDuffs(sumVOut(tx.vOut));
+  const amount = formatSatoshis(sumVOut(tx.vOut));
   const locked = isInstantLocked(tx);
   return (
     <Link
@@ -31,7 +31,7 @@ function TickerItem({ tx }: { tx: ApiTransaction }) {
       </span>
       <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-foreground">
         {amount}
-        <DashIcon />
+        <GbxIcon />
       </span>
       {locked && (
         <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-success">

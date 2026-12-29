@@ -23,7 +23,7 @@ export const Route = createFileRoute("/addresses")({
     window: window ?? "24h",
   }),
   head: () => ({
-    meta: [{ title: "Addresses | Dashscan" }],
+    meta: [{ title: "Addresses | GoByteScan" }],
   }),
   loader: ({ context, deps: { tab, window } }) =>
     prefetchSsrData(context.queryClient, [

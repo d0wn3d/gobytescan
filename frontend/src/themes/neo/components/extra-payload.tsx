@@ -2,13 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { txTypeNum } from "@/lib/format";
 import { Layers, Network, ShieldAlert, Trophy } from "lucide-react";
 import type { ReactNode } from "react";
-import { DashIcon } from "@/components/dash-icon";
 import type {
-  ApiAssetLockTxPayload,
-  ApiAssetUnlockTxPayload,
   ApiCbTxPayload,
   ApiExtraPayload,
-  ApiMnHfTxPayload,
   ApiProRegTxPayload,
   ApiProUpRegTxPayload,
   ApiProUpRevTxPayload,
@@ -52,9 +48,6 @@ const PAYLOAD_META: Record<number, { name: string }> = {
   4: { name: "ProUpRevTx" },
   5: { name: "CbTx" },
   6: { name: "QcTx" },
-  7: { name: "MnHfTx" },
-  8: { name: "AssetLockTx" },
-  9: { name: "AssetUnlockTx" },
 };
 
 interface ExtraPayloadSectionProps {
@@ -137,12 +130,6 @@ function renderBody(txType: number, payload: ApiExtraPayload) {
       return <CbTxBody p={payload as ApiCbTxPayload} />;
     case 6:
       return <QcTxBody p={payload as ApiQcTxPayload} />;
-    case 7:
-      return <MnHfTxBody p={payload as ApiMnHfTxPayload} />;
-    case 8:
-      return <AssetLockTxBody p={payload as ApiAssetLockTxPayload} />;
-    case 9:
-      return <AssetUnlockTxBody p={payload as ApiAssetUnlockTxPayload} />;
     default:
       return (
         <span className="text-sm text-muted-foreground">
@@ -218,17 +205,6 @@ function countBitsSet(hex: string | null | undefined): number {
   return count;
 }
 
-function DashAmount({ duffs }: { duffs: number | string | null | undefined }) {
-  if (duffs == null) return <Muted />;
-  const num = typeof duffs === "string" ? Number(duffs) : duffs;
-  if (!Number.isFinite(num)) return <Muted />;
-  return (
-    <span className="font-mono text-sm tabular-nums">
-      {(num / 1e8).toFixed(8)} <DashIcon />
-    </span>
-  );
-}
-
 function Pct({ basisPoints }: { basisPoints: number }) {
   return (
     <span className="font-mono text-sm tabular-nums">
@@ -251,7 +227,6 @@ function Section({ children, title }: { title?: string; children: ReactNode }) {
 }
 
 function ProRegTxBody({ p }: { p: ApiProRegTxPayload }) {
-  const hasPlatform = !!p.platformNodeID;
   return (
     <>
       <Section title="Identity">
@@ -296,27 +271,12 @@ function ProRegTxBody({ p }: { p: ApiProRegTxPayload }) {
         <DetailRow label="Payload Signature">
           <HexPlain value={p.payloadSig} />
         </DetailRow>
-        {hasPlatform ? (
-          <>
-            <DetailRow label="Platform Node ID">
-              <HexPlain value={p.platformNodeID} />
-            </DetailRow>
-            <DetailRow label="Platform P2P / HTTP">
-              <span className="font-mono text-sm tabular-nums">
-                {p.platformP2PPort}
-                <span className="text-muted-foreground"> / </span>
-                {p.platformHTTPPort}
-              </span>
-            </DetailRow>
-          </>
-        ) : null}
       </Section>
     </>
   );
 }
 
 function ProUpServTxBody({ p }: { p: ApiProUpServTxPayload }) {
-  const hasPlatform = !!p.platformNodeID;
   return (
     <>
       <Section title="Target">
@@ -343,20 +303,6 @@ function ProUpServTxBody({ p }: { p: ApiProUpServTxPayload }) {
         <DetailRow label="Payload Signature">
           <HexPlain value={p.payloadSig} />
         </DetailRow>
-        {hasPlatform ? (
-          <>
-            <DetailRow label="Platform Node ID">
-              <HexPlain value={p.platformNodeID} />
-            </DetailRow>
-            <DetailRow label="Platform P2P / HTTP">
-              <span className="font-mono text-sm tabular-nums">
-                {p.platformP2PPort}
-                <span className="text-muted-foreground"> / </span>
-                {p.platformHTTPPort}
-              </span>
-            </DetailRow>
-          </>
-        ) : null}
       </Section>
     </>
   );
@@ -436,11 +382,6 @@ function CbTxBody({ p }: { p: ApiCbTxPayload }) {
         <DetailRow label="Block Height">
           <BlockLink height={p.height} />
         </DetailRow>
-        {p.creditPoolBalance != null ? (
-          <DetailRow label="Credit Pool">
-            <DashAmount duffs={p.creditPoolBalance} />
-          </DetailRow>
-        ) : null}
         {p.bestCLHeightDiff != null ? (
           <DetailRow label="Best CL Height Diff">
             <Num value={p.bestCLHeightDiff} />
@@ -512,93 +453,6 @@ function QcTxBody({ p }: { p: ApiQcTxPayload }) {
         </DetailRow>
         <DetailRow label="Member Signature">
           <HexPlain value={c.sig} />
-        </DetailRow>
-      </Section>
-    </>
-  );
-}
-
-function MnHfTxBody({ p }: { p: ApiMnHfTxPayload }) {
-  return (
-    <Section>
-      <DetailRow label="Version">
-        <Num value={p.version} />
-      </DetailRow>
-      <DetailRow label="Version Bit">
-        <Num value={p.commitment.versionBit} />
-      </DetailRow>
-      <DetailRow label="Quorum Hash">
-        <Hex value={p.commitment.quorumHash} />
-      </DetailRow>
-      <DetailRow label="Signature">
-        <HexPlain value={p.commitment.sig} />
-      </DetailRow>
-    </Section>
-  );
-}
-
-function AssetLockTxBody({ p }: { p: ApiAssetLockTxPayload }) {
-  return (
-    <>
-      <Section title="Lock">
-        <DetailRow label="Version">
-          <Num value={p.version} />
-        </DetailRow>
-        <DetailRow label="Output Count">
-          <Num value={p.count} />
-        </DetailRow>
-      </Section>
-      <Section title="Credit Outputs">
-        {p.outputs?.length ? (
-          <ul className="flex flex-col gap-2">
-            {p.outputs.map((out, idx) => (
-              <li
-                key={`${out.script}-${idx}`}
-                className="rounded-xl border border-border/60 bg-background/40 px-3 py-2.5"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Output #{idx}
-                  </span>
-                  <DashAmount duffs={out.satoshis} />
-                </div>
-                <div className="mt-1.5">
-                  <HexPlain value={out.script} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <span className="text-sm text-muted-foreground">No outputs</span>
-        )}
-      </Section>
-    </>
-  );
-}
-
-function AssetUnlockTxBody({ p }: { p: ApiAssetUnlockTxPayload }) {
-  return (
-    <>
-      <Section title="Unlock">
-        <DetailRow label="Version">
-          <Num value={p.version} />
-        </DetailRow>
-        <DetailRow label="Index">
-          <Num value={p.index} />
-        </DetailRow>
-        <DetailRow label="Fee">
-          <DashAmount duffs={p.fee} />
-        </DetailRow>
-        <DetailRow label="Requested Height">
-          <BlockLink height={p.requestedHeight} />
-        </DetailRow>
-      </Section>
-      <Section title="Quorum">
-        <DetailRow label="Quorum Hash">
-          <Hex value={p.quorumHash} />
-        </DetailRow>
-        <DetailRow label="Quorum Signature">
-          <HexPlain value={p.quorumSig} />
         </DetailRow>
       </Section>
     </>

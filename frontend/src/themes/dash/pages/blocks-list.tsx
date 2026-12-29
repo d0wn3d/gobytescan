@@ -240,7 +240,7 @@ export default function ClassicBlocksListPage({
             adornment={
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-2.5 py-1 text-[12px] font-semibold text-accent">
                 7,336
-                <img src="/icons/dash.svg" alt="" className="size-3.5" />
+                <img src="/icons/gobyte.png" alt="" className="size-3.5" />
               </span>
             }
           />

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/peers/")({
   validateSearch: paginationSearchSchema,
   component: PeersListRoute,
   head: () => ({
-    meta: [{ title: "Peers | Dashscan" }],
+    meta: [{ title: "Peers | GoByteScan" }],
   }),
   loader: ({ context }) =>
     prefetchSsrData(context.queryClient, [

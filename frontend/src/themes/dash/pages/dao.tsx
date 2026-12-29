@@ -123,7 +123,7 @@ const columns: ColumnDef<ApiGovernanceObject>[] = [
       return (
         <Badge className="h-6 gap-1 border-0 bg-accent/12 font-medium text-accent">
           {amount.toLocaleString()}
-          <img src="/icons/dash.svg" alt="" className="size-3.5" />
+          <img src="/icons/gobyte.png" alt="" className="size-3.5" />
         </Badge>
       );
     },
@@ -185,7 +185,7 @@ export default function ClassicDaoPage() {
     0,
     proposalCount - fundedProposalCount,
   );
-  const requiredVotes = getRequiredVotes(masternodeCount);
+  const requiredVotes = getRequiredVotes(masternodeCount, network);
   const blockTimeMs = chainStats?.blockTime ?? null;
   const msUntilSuperblock = getMsUntilSuperblock(
     currentHeight,
@@ -245,7 +245,7 @@ export default function ClassicDaoPage() {
               value={
                 <span className="inline-flex items-center gap-2">
                   {availableBudget.toLocaleString()}
-                  <img src="/icons/dash.svg" alt="" className="size-5" />
+                  <img src="/icons/gobyte.png" alt="" className="size-5" />
                 </span>
               }
             />
@@ -258,13 +258,13 @@ export default function ClassicDaoPage() {
               value={String(proposalCount)}
             />
             <StatCard
-              icon={<img src="/icons/dash.svg" alt="" className="size-5" />}
+              icon={<img src="/icons/gobyte.png" alt="" className="size-5" />}
               label="Remaining Budget"
               bgImage="/images/dao/remaining-budget.png"
               value={
                 <span className="inline-flex items-center gap-2">
                   {Math.round(remainingBudget).toLocaleString()}
-                  <img src="/icons/dash.svg" alt="" className="size-5" />
+                  <img src="/icons/gobyte.png" alt="" className="size-5" />
                 </span>
               }
             />
@@ -312,7 +312,7 @@ export default function ClassicDaoPage() {
                 {fundedProposalCount} proposals with enough votes:
               </span>
               <span className="font-medium text-[#10213f]">
-                {Math.round(fundedAmount)} Dash
+                {Math.round(fundedAmount)} GBX
               </span>
             </div>
             <div className="flex items-center gap-6">
@@ -320,7 +320,7 @@ export default function ClassicDaoPage() {
                 {unfundedProposalCount} proposals without enough funds:
               </span>
               <span className="font-medium text-[#10213f]">
-                {Math.round(unfundedAmount)} Dash
+                {Math.round(unfundedAmount)} GBX
               </span>
             </div>
           </div>
@@ -330,7 +330,7 @@ export default function ClassicDaoPage() {
           <CardHeader className="relative px-5 pb-2 sm:px-6">
             <div className="flex items-start gap-4">
               <div className="flex size-16 shrink-0 items-center justify-center rounded-full border border-accent/20 text-accent">
-                <img src="/icons/dash.svg" alt="" className="size-7" />
+                <img src="/icons/gobyte.png" alt="" className="size-7" />
               </div>
               <div>
                 <p className="text-[15px] font-medium text-muted-foreground">
@@ -341,7 +341,7 @@ export default function ClassicDaoPage() {
                     {Math.round(fundedAmount).toLocaleString()}
                   </span>
                   <span className="text-[24px] font-medium text-muted-foreground">
-                    / {availableBudget.toLocaleString()} DASH
+                    / {availableBudget.toLocaleString()} GBX
                   </span>
                 </CardTitle>
               </div>

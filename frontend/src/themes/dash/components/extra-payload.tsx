@@ -4,18 +4,14 @@ import { ChevronUp } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import type {
-  ApiAssetLockTxPayload,
-  ApiAssetUnlockTxPayload,
   ApiCbTxPayload,
   ApiExtraPayload,
-  ApiMnHfTxPayload,
   ApiProRegTxPayload,
   ApiProUpRegTxPayload,
   ApiProUpRevTxPayload,
   ApiProUpServTxPayload,
   ApiQcTxPayload,
 } from "@/lib/api/types";
-import { DUFFS_PER_DASH } from "@/lib/format";
 import { CopyButton } from "@/themes/dash/components/copy-button";
 import { HashCell } from "@/themes/dash/components/hash-cell";
 
@@ -70,12 +66,6 @@ function renderPayloadBody(txType: number, payload: ApiExtraPayload) {
       return <CbTxBody p={payload as ApiCbTxPayload} />;
     case 6:
       return <QcTxBody p={payload as ApiQcTxPayload} />;
-    case 7:
-      return <MnHfTxBody p={payload as ApiMnHfTxPayload} />;
-    case 8:
-      return <AssetLockTxBody p={payload as ApiAssetLockTxPayload} />;
-    case 9:
-      return <AssetUnlockTxBody p={payload as ApiAssetUnlockTxPayload} />;
     default:
       return (
         <span className="text-xs text-muted-foreground">
@@ -194,18 +184,6 @@ function ServiceValue({ ip, port }: { ip: string; port: number }) {
       <span>{ip}</span>
       <span className="text-accent">:{port}</span>
       <span className="size-1.5 rounded-full bg-emerald-500" />
-    </span>
-  );
-}
-
-function DashValue({ duffs }: { duffs: number | string | null | undefined }) {
-  if (duffs == null) return <Muted />;
-  const num = typeof duffs === "string" ? Number(duffs) : duffs;
-  if (!Number.isFinite(num)) return <Muted />;
-  return (
-    <span>
-      <Bold>{(num / DUFFS_PER_DASH).toFixed(8)}</Bold>{" "}
-      <span className="text-muted-foreground">DASH</span>
     </span>
   );
 }
@@ -333,11 +311,6 @@ function CbTxBody({ p }: { p: ApiCbTxPayload }) {
           <HexValue value={p.bestCLSignature} />
         </PayloadRow>
       ) : null}
-      {p.creditPoolBalance != null ? (
-        <PayloadRow label="Credit Pool Balance">
-          <DashValue duffs={p.creditPoolBalance} />
-        </PayloadRow>
-      ) : null}
     </>
   );
 }
@@ -386,92 +359,6 @@ function QcTxBody({ p }: { p: ApiQcTxPayload }) {
           <HexValue value={c.sig} />
         </PayloadRow>
       </NestedGroup>
-    </>
-  );
-}
-
-function MnHfTxBody({ p }: { p: ApiMnHfTxPayload }) {
-  return (
-    <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
-      </PayloadRow>
-      <NestedGroup title="Signal">
-        <PayloadRow label="Version Bit">
-          <Bold>{p.commitment.versionBit}</Bold>
-        </PayloadRow>
-        <PayloadRow label="Quorum Hash">
-          <HexValue value={p.commitment.quorumHash} />
-        </PayloadRow>
-        <PayloadRow label="Signature" align="start">
-          <HexValue value={p.commitment.sig} />
-        </PayloadRow>
-      </NestedGroup>
-    </>
-  );
-}
-
-function AssetLockTxBody({ p }: { p: ApiAssetLockTxPayload }) {
-  return (
-    <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
-      </PayloadRow>
-      {p.outputs?.map((out, idx) => {
-        const num = Number(out.satoshis);
-        const valueDash = Number.isFinite(num)
-          ? (num / DUFFS_PER_DASH).toFixed(8)
-          : "—";
-        return (
-          <NestedGroup
-            key={`${out.script}-${idx}`}
-            title={`Credit Output (${idx})`}
-          >
-            <PayloadRow label="Value">
-              <span>
-                <Bold>{valueDash}</Bold>{" "}
-                <span className="text-muted-foreground">DASH</span>
-              </span>
-            </PayloadRow>
-            <PayloadRow label="Value Sat">
-              <Bold>{out.satoshis}</Bold>
-            </PayloadRow>
-            <div className="my-2 rounded-2xl bg-background/80 px-4 py-3">
-              <div className="mb-1 text-xs text-muted-foreground">
-                Script Pub Key
-              </div>
-              <PayloadRow label="Hex" align="start">
-                <HexValue value={out.script} />
-              </PayloadRow>
-            </div>
-          </NestedGroup>
-        );
-      })}
-    </>
-  );
-}
-
-function AssetUnlockTxBody({ p }: { p: ApiAssetUnlockTxPayload }) {
-  return (
-    <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Index">
-        <Bold>{p.index}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Fee">
-        <Bold>{p.fee}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Requested Height">
-        <HeightPill height={p.requestedHeight} />
-      </PayloadRow>
-      <PayloadRow label="Quorum Hash">
-        <HexValue value={p.quorumHash} />
-      </PayloadRow>
-      <PayloadRow label="Quorum Signature" align="start">
-        <HexValue value={p.quorumSig} />
-      </PayloadRow>
     </>
   );
 }

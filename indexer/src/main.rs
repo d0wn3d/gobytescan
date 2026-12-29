@@ -3,6 +3,7 @@ mod crawler;
 mod dao;
 mod db;
 mod errors;
+mod gobyte;
 mod p2p;
 mod p2p_converter;
 mod peers;
@@ -120,7 +121,7 @@ async fn main() {
         )
         .init();
 
-    info!("Dash Blockchain Indexer starting...");
+    info!("GoByte Blockchain Indexer starting...");
 
     // Load config
     let config = Config::from_env();
@@ -144,7 +145,7 @@ async fn main() {
     let peer_store = PeerStore::new(redis_pool);
     let snapshot_peers = peer_store.clone();
 
-    // Connect to Dash Core RPC
+    // Connect to GoByte Core RPC
     let rpc = DashRpcClient::new(
         &config.rpc_host,
         &config.rpc_port,
@@ -154,23 +155,23 @@ async fn main() {
 
     // Test RPC connectivity
     if let Err(e) = rpc.ping().await {
-        error!("Failed to connect to Dash Core: {e}");
-        error!("Make sure Dash Core is running and RPC credentials are correct");
+        error!("Failed to connect to GoByte Core: {e}");
+        error!("Make sure GoByte Core is running and RPC credentials are correct");
         std::process::exit(1);
     }
 
     loop {
         match rpc.get_mnsync_status().await {
             Ok(status) if status.is_synced => {
-                info!(asset = status.asset_name, "Dash Core is synced");
+                info!(asset = status.asset_name, "GoByte Core is synced");
                 break;
             }
             Ok(status) => info!(
                 asset = status.asset_name,
                 blockchain_synced = status.is_blockchain_synced,
-                "Waiting for Dash Core to sync, retrying in 5s"
+                "Waiting for GoByte Core to sync, retrying in 30s"
             ),
-            Err(e) => warn!("Failed to get Dash Core mnsync status: {e}"),
+            Err(e) => warn!("Failed to get GoByte Core mnsync status: {e}"),
         }
 
         tokio::time::sleep(std::time::Duration::from_secs(30)).await;
@@ -256,21 +257,27 @@ async fn main() {
     // Channel for ZMQ rawchainlock notifications: locked block height
     let (rawchainlock_tx, rawchainlock_rx) = mpsc::channel::<i32>(32);
 
-    // Spawn ZMQ listeners
-    let zmq_url = config.zmq_url.clone();
-    tokio::spawn(async move {
-        zmq_listener(zmq_url, zmq_tx).await;
-    });
+    // Spawn ZMQ listeners when a GoByte Core ZMQ endpoint is configured.
+    // GoByte Core 0.16.x release builds are typically compiled without ZMQ,
+    // in which case the polling loop below drives indexing.
+    if let Some(zmq_url) = config.zmq_url.clone() {
+        let block_url = zmq_url.clone();
+        tokio::spawn(async move {
+            zmq_listener(block_url, zmq_tx).await;
+        });
 
-    let zmq_rawtx_url = config.zmq_url.clone();
-    tokio::spawn(async move {
-            zmq_rawtx_listener(zmq_rawtx_url, rawtx_tx, rawtxlock_tx).await;
-    });
+        let rawtx_url = zmq_url.clone();
+        tokio::spawn(async move {
+            zmq_rawtx_listener(rawtx_url, rawtx_tx, rawtxlock_tx).await;
+        });
 
-    let zmq_rawchainlock_url = config.zmq_url.clone();
-    tokio::spawn(async move {
-        zmq_rawchainlock_listener(zmq_rawchainlock_url, rawchainlock_tx).await;
-    });
+        let rawchainlock_url = zmq_url.clone();
+        tokio::spawn(async move {
+            zmq_rawchainlock_listener(rawchainlock_url, rawchainlock_tx).await;
+        });
+    } else {
+        info!("CORE_ZMQ_URL not set; ZMQ notifications disabled (using RPC polling)");
+    }
 
     let snapshot_processor = Arc::clone(&processor);
     tokio::spawn(async move {

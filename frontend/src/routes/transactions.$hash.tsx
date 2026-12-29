@@ -15,7 +15,7 @@ export const Route = createFileRoute("/transactions/$hash")({
   component: TransactionDetailRoute,
   head: ({ params }) => ({
     meta: [
-      { title: `TX ${params.hash.slice(0, 12)}... | Dashscan` },
+      { title: `TX ${params.hash.slice(0, 12)}... | GoByteScan` },
       {
         property: "og:title",
         content: `Transaction ${params.hash.slice(0, 12)}…`,

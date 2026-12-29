@@ -21,9 +21,6 @@ const TX_TYPE_VARIANTS: Record<number, BadgeVariant> = {
   4: "soft-destructive",
   5: "soft",
   6: "soft",
-  7: "soft",
-  8: "soft-success",
-  9: "soft-success",
 };
 
 const TX_TYPE_CLASSES: Record<number, string> = {
@@ -34,9 +31,6 @@ const TX_TYPE_CLASSES: Record<number, string> = {
   4: "bg-red-500/10 text-red-600 border-red-500/20 dark:bg-red-400/10 dark:text-red-300",
   5: "bg-amber-500/10 text-amber-700 border-amber-500/30 dark:bg-amber-400/10 dark:text-amber-300",
   6: "bg-teal-500/10 text-teal-700 border-teal-500/20 dark:bg-teal-400/10 dark:text-teal-300",
-  7: "bg-slate-500/10 text-slate-700 border-slate-500/20 dark:bg-slate-400/10 dark:text-slate-300",
-  8: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-400/10 dark:text-emerald-300",
-  9: "bg-lime-500/10 text-lime-700 border-lime-500/20 dark:bg-lime-400/10 dark:text-lime-300",
 };
 
 export function getMnStatusVariant(status: string): BadgeVariant {
@@ -46,11 +40,7 @@ export function getMnStatusVariant(status: string): BadgeVariant {
   return "soft";
 }
 
-export function getMnTypeVariant(type: string): BadgeVariant {
-  const t = type.toLowerCase();
-  if (t === "evo" || t === "evolution" || t === "highperformance") {
-    return "soft-accent";
-  }
+export function getMnTypeVariant(_type: string): BadgeVariant {
   return "soft";
 }
 

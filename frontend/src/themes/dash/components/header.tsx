@@ -29,7 +29,7 @@ export default function Header() {
         {/* Desktop layout (>= md) */}
         <div className="hidden md:flex md:items-center md:gap-8">
           <Link to="/" className="shrink-0">
-            <img src="/dashscan-logo.svg" alt="DScan" className="h-6" />
+            <img src="/gobytescan-logo.png" alt="GoByteScan" className="h-6" />
           </Link>
           {NAV_ITEMS.map((item) => (
             <Link
@@ -58,7 +58,7 @@ export default function Header() {
 
         {/* Mobile layout (< md) */}
         <Link to="/" className="shrink-0 md:hidden">
-          <img src="/dashscan-logo.svg" alt="DScan" className="h-7" />
+          <img src="/gobytescan-logo.png" alt="GoByteScan" className="h-7" />
         </Link>
 
         <Sheet open={open} onOpenChange={setOpen}>

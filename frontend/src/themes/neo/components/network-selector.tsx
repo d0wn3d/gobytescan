@@ -10,11 +10,11 @@ import { appStore, type Network } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const NETWORKS: { value: Network; label: string; url: string }[] = [
-  { value: "mainnet", label: "Mainnet", url: "https://dashscan.io/" },
+  { value: "mainnet", label: "Mainnet", url: "https://gobytescan.io/" },
   {
     value: "testnet",
     label: "Testnet",
-    url: "https://testnet.dashscan.io/",
+    url: "https://testnet.gobytescan.io/",
   },
 ];
 

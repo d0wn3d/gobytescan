@@ -37,7 +37,7 @@ import { transactionsQueryOptions } from "@/lib/api/transactions";
 import type { ApiTransaction } from "@/lib/api/types";
 import {
   formatCompact,
-  formatDuffs,
+  formatSatoshis,
   formatRelativeTime,
   getTxTypeBadgeStyle,
   getTxTypeLabel,
@@ -118,7 +118,7 @@ const columns: ColumnDef<ApiTransaction>[] = [
     header: () => <span className="text-right block">Amount</span>,
     cell: ({ row }) => (
       <div className="text-right">
-        {formatDuffs(sumVOut(row.original.vOut))} DASH
+        {formatSatoshis(sumVOut(row.original.vOut))} GBX
       </div>
     ),
   },
@@ -291,7 +291,7 @@ export default function ClassicTransactionsListPage({
             value={
               <>
                 —{" "}
-                <span className="text-muted-foreground font-medium">Dash</span>
+                <span className="text-muted-foreground font-medium">GoByte</span>
               </>
             }
             bgImage="/images/blocks/fees.png"
@@ -303,7 +303,7 @@ export default function ClassicTransactionsListPage({
             value={
               <>
                 —{" "}
-                <span className="text-muted-foreground font-medium">Dash</span>
+                <span className="text-muted-foreground font-medium">GoByte</span>
               </>
             }
             bgImage="/images/blocks/total.png"

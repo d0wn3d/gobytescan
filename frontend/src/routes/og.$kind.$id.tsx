@@ -4,7 +4,7 @@ import { blockQueryOptions } from "@/lib/api/blocks";
 import { masternodeQueryOptions } from "@/lib/api/masternodes";
 import { transactionQueryOptions } from "@/lib/api/transactions";
 import { buildOgSvg, type OgPayload } from "@/lib/og";
-import { txTypeNum } from "@/lib/format";
+import { getTxTypeLabel } from "@/lib/format";
 import { defaultNetwork } from "@/lib/store";
 
 type OgKind = OgPayload["kind"];
@@ -70,11 +70,7 @@ export const Route = createFileRoute("/og/$kind/$id")({
           proTxHash: mn.proTxHash,
           ip: mn.address?.split(":")[0],
           status: mn.status,
-          collateral:
-            mn.type?.toLowerCase() === "evo" ||
-            mn.type?.toLowerCase() === "highperformance"
-              ? 4000
-              : 1000,
+          collateral: 1000,
         } satisfies OgPayload;
       }
     } catch {
@@ -85,19 +81,7 @@ export const Route = createFileRoute("/og/$kind/$id")({
 });
 
 function txTypeLabel(type: number | string | null | undefined): string {
-  const n = txTypeNum(type);
-  switch (n) {
-    case 0:
-      return "Standard";
-    case 5:
-      return "Coinbase";
-    case 6:
-      return "Quorum";
-    case 8:
-      return "ProRegTx";
-    default:
-      return n != null ? `Type ${n}` : "Standard";
-  }
+  return getTxTypeLabel(type);
 }
 
 function OgRoute() {

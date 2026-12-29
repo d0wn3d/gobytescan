@@ -16,7 +16,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -38,7 +38,7 @@ import { blockQueryOptions } from "@/lib/api/blocks";
 import { transactionsByHeightQueryOptions } from "@/lib/api/transactions";
 import type { ApiTransaction } from "@/lib/api/types";
 import {
-  formatDuffs,
+  formatSatoshis,
   formatRelativeTime,
   highlightJson,
   sumVOut,
@@ -328,7 +328,7 @@ export default function RedesignBlockDetailPage({
       align: "right",
       cell: (row) => (
         <span className="font-mono text-sm font-medium tabular-nums text-accent">
-          {formatDuffs(sumVOut(row.vOut))} <DashIcon />
+          {formatSatoshis(sumVOut(row.vOut))} <GbxIcon />
         </span>
       ),
     },
@@ -425,7 +425,7 @@ export default function RedesignBlockDetailPage({
                   <CopyButton value={block.hash} label="Hash" />
                   <ShareButton
                     title={`Block #${block.height}`}
-                    text={`Dash block #${block.height} · ${block.txCount} tx`}
+                    text={`GoByte block #${block.height} · ${block.txCount} tx`}
                     iconOnly
                   />
                 </div>
@@ -500,11 +500,6 @@ export default function RedesignBlockDetailPage({
                 </span>
               </DetailRow>
               <DetailRow label="Version">{block.version}</DetailRow>
-              <DetailRow label="Credit Pool">
-                <span className="font-mono tabular-nums">
-                  {formatDuffs(block.creditPoolBalance)} <DashIcon />
-                </span>
-              </DetailRow>
             </dl>
           </CardContent>
         </Card>

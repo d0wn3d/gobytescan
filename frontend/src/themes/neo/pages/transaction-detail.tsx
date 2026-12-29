@@ -10,7 +10,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { transactionQueryOptions } from "@/lib/api/transactions";
 import type { ApiVIn, ApiVOut } from "@/lib/api/types";
-import { formatDuffs, formatRelativeTime } from "@/lib/format";
+import { formatSatoshis, formatRelativeTime } from "@/lib/format";
 import { appStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/themes/neo/components/copy-button";
@@ -97,7 +97,7 @@ function ValueRibbon({
                 background: `linear-gradient(180deg, ${s.color} 0%, color-mix(in oklab, ${s.color} 78%, black) 100%)`,
                 boxShadow: `inset 0 1px 0 hsla(0, 0%, 100%, 0.18)`,
               }}
-              title={`${s.label}: ${(s.amount / 1e8).toFixed(8)} DASH`}
+              title={`${s.label}: ${(s.amount / 1e8).toFixed(8)} GBX`}
             />
           );
         })}
@@ -204,7 +204,7 @@ function CalloutCell({
         <span className="font-mono text-sm tabular-nums">
           {value != null ? (
             <>
-              {(value / 1e8).toFixed(8)} <DashIcon />
+              {(value / 1e8).toFixed(8)} <GbxIcon />
             </>
           ) : (
             <span className="text-muted-foreground">—</span>
@@ -241,7 +241,7 @@ function CoinbaseRewardPill({ reward }: { reward: number | null }) {
               Coinbase · Block reward
             </span>
             <span className="font-display text-2xl tabular-nums sm:text-3xl">
-              {(reward / 1e8).toFixed(8)} <DashIcon className="inline" />
+              {(reward / 1e8).toFixed(8)} <GbxIcon className="inline" />
             </span>
           </div>
         </div>
@@ -273,11 +273,11 @@ function sumOutputs(vOut: ApiVOut[] | null | undefined): number | null {
   return total;
 }
 
-function DashAmount({ value }: { value: number | null }) {
+function GbxAmount({ value }: { value: number | null }) {
   if (value == null) return <span className="text-muted-foreground">—</span>;
   return (
     <span className="font-mono tabular-nums">
-      {formatDuffs(value)} <DashIcon />
+      {formatSatoshis(value)} <GbxIcon />
     </span>
   );
 }
@@ -370,7 +370,7 @@ export default function RedesignTransactionDetailPage({
               className="gap-1.5 border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
             >
               <Flame className="size-3" />
-              Fee {(fee / 1e8).toFixed(8)} <DashIcon />
+              Fee {(fee / 1e8).toFixed(8)} <GbxIcon />
             </Badge>
           )}
         </div>
@@ -435,7 +435,7 @@ export default function RedesignTransactionDetailPage({
               <CopyButton value={tx.hash} label="Hash" size="md" />
               <ShareButton
                 title={`Transaction ${tx.hash.slice(0, 10)}…`}
-                text="Dash transaction details"
+                text="GoByte transaction details"
                 iconOnly
               />
             </div>
@@ -498,18 +498,18 @@ export default function RedesignTransactionDetailPage({
                   </DetailRow>
                   {isCoinbase ? (
                     <DetailRow label="Block Reward">
-                      <DashAmount value={totalOutput} />
+                      <GbxAmount value={totalOutput} />
                     </DetailRow>
                   ) : isQuorum ? null : (
                     <>
                       <DetailRow label="Total Input">
-                        <DashAmount value={totalInput} />
+                        <GbxAmount value={totalInput} />
                       </DetailRow>
                       <DetailRow label="Total Output">
-                        <DashAmount value={totalOutput} />
+                        <GbxAmount value={totalOutput} />
                       </DetailRow>
                       <DetailRow label="Fee">
-                        <DashAmount value={fee} />
+                        <GbxAmount value={fee} />
                       </DetailRow>
                     </>
                   )}

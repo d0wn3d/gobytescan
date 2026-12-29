@@ -50,7 +50,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import { Button } from "@/components/ui/button";
 import {
   type ChartConfig,
@@ -105,11 +105,11 @@ import {
   volumeQueryOptions,
 } from "@/lib/api/volume";
 import {
-  DUFFS_PER_DASH,
+  SATOSHIS_PER_GBX,
   formatCompact,
   formatCompactUsd,
   formatCompactUsdShort,
-  formatDuffs,
+  formatSatoshis,
   formatDurationParts,
   formatHashRate,
   formatRelativeTime,
@@ -490,7 +490,7 @@ export default function RedesignDashboardPage() {
           <Card className="chart-card chart-card--blue">
             <CardHeader>
               <CardDescription className="flex items-center gap-1.5">
-                <DashIcon /> Price · 24h
+                <GbxIcon /> Price · 24h
               </CardDescription>
               <CardTitle className="flex items-baseline gap-2 text-xl tabular-nums text-[color:var(--accent)]">
                 {usdPrice?.usd != null ? `$${usdPrice.usd.toFixed(2)}` : "—"}
@@ -731,7 +731,7 @@ export default function RedesignDashboardPage() {
                         <TableCell className="text-right">
                           <div className="flex flex-col items-end gap-0.5">
                             <span className="font-mono text-sm tabular-nums">
-                              {formatDuffs(sumVOut(tx.vOut))} <DashIcon />
+                              {formatSatoshis(sumVOut(tx.vOut))} <GbxIcon />
                             </span>
                             <span className="text-xs text-muted-foreground">
                               {tx.timestamp
@@ -892,7 +892,7 @@ export default function RedesignDashboardPage() {
               <CardTitle className="flex items-baseline gap-3 text-2xl tabular-nums text-accent">
                 {budget?.totalBudget != null ? (
                   <span>
-                    {budget.totalBudget.toFixed(2)} <DashIcon />
+                    {budget.totalBudget.toFixed(2)} <GbxIcon />
                   </span>
                 ) : (
                   "—"
@@ -909,7 +909,7 @@ export default function RedesignDashboardPage() {
                   <span className="font-mono tabular-nums">
                     {budget?.totalRequested != null ? (
                       <>
-                        {budget.totalRequested.toFixed(2)} <DashIcon />
+                        {budget.totalRequested.toFixed(2)} <GbxIcon />
                       </>
                     ) : (
                       "—"
@@ -928,7 +928,7 @@ export default function RedesignDashboardPage() {
                   >
                     {budget?.remainingAllPass != null ? (
                       <>
-                        {budget.remainingAllPass.toFixed(2)} <DashIcon />
+                        {budget.remainingAllPass.toFixed(2)} <GbxIcon />
                       </>
                     ) : (
                       "—"
@@ -1027,7 +1027,7 @@ export default function RedesignDashboardPage() {
                 value={
                   circulatingSupply != null ? (
                     <>
-                      {formatCompact(circulatingSupply)} <DashIcon />
+                      {formatCompact(circulatingSupply)} <GbxIcon />
                     </>
                   ) : (
                     "—"
@@ -1045,7 +1045,7 @@ export default function RedesignDashboardPage() {
                 }
                 hint={
                   budget?.enoughFundsTotal != null
-                    ? `${budget.enoughFundsTotal.toFixed(0)} DASH allocated`
+                    ? `${budget.enoughFundsTotal.toFixed(0)} GBX allocated`
                     : "Next superblock payout"
                 }
               />
@@ -1700,7 +1700,7 @@ function DashboardHero({
               {networkLabel} · Operational
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-3 py-1 text-xs font-medium backdrop-blur">
-              <DashIcon />
+              <GbxIcon />
               <span className="tabular-nums text-foreground">
                 {livePrice != null ? `$${livePrice.toFixed(2)}` : "—"}
               </span>
@@ -1740,7 +1740,7 @@ function DashboardHero({
               Welcome to #1
             </p>
             <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-              <span className="text-accent">Dash</span>{" "}
+              <span className="text-accent">GoByte</span>{" "}
               <span className="text-foreground">Network Explorer</span>
             </h1>
             <p className="max-w-xl text-sm text-muted-foreground sm:text-base">
@@ -2120,9 +2120,7 @@ function PendingBlockTile({
   );
 }
 
-function getCollateral(type: string): number {
-  const t = type.toLowerCase();
-  if (t === "evo" || t === "highperformance") return 4000;
+function getCollateral(_type: string): number {
   return 1000;
 }
 
@@ -2228,7 +2226,7 @@ function MasternodesListCard({
                   <TableCell className="text-right">
                     <div className="flex flex-col items-end gap-0.5">
                       <span className="font-mono text-sm font-medium tabular-nums text-accent">
-                        {stake.toLocaleString()} <DashIcon />
+                        {stake.toLocaleString()} <GbxIcon />
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {mn.lastPaidTime
@@ -2494,7 +2492,7 @@ function ProposalRow({
       <TableCell className="text-right">
         <div className="flex flex-col items-end gap-0.5">
           <span className="font-mono text-sm font-medium tabular-nums text-accent">
-            {amount != null ? amount.toLocaleString() : "—"} <DashIcon />
+            {amount != null ? amount.toLocaleString() : "—"} <GbxIcon />
           </span>
           <span className="text-xs text-muted-foreground">
             {amount != null && usdPrice != null
@@ -2619,7 +2617,7 @@ function NextSuperblockCard({
             <span className="font-mono tabular-nums text-accent">
               {budgetDash != null ? (
                 <>
-                  {budgetDash.toFixed(0)} <DashIcon />
+                  {budgetDash.toFixed(0)} <GbxIcon />
                 </>
               ) : (
                 "—"
@@ -2815,8 +2813,8 @@ function TopHolderRow({
   usdPrice: number | null;
 }) {
   const address = entry.address ?? "";
-  const balanceDuffs = entry.balance != null ? Number(entry.balance) : 0;
-  const balanceDash = balanceDuffs / DUFFS_PER_DASH;
+  const balanceSatoshis = entry.balance != null ? Number(entry.balance) : 0;
+  const balanceDash = balanceSatoshis / SATOSHIS_PER_GBX;
   const concentration =
     entry.concentration != null ? Number(entry.concentration) : 0;
   const usdValue = usdPrice != null ? balanceDash * usdPrice : null;
@@ -2855,7 +2853,7 @@ function TopHolderRow({
       <TableCell className="text-right">
         <div className="flex flex-col items-end gap-0.5">
           <span className="font-mono text-sm font-medium tabular-nums text-accent">
-            {formatCompact(balanceDash)} <DashIcon />
+            {formatCompact(balanceDash)} <GbxIcon />
           </span>
           <span className="text-xs text-muted-foreground">
             {usdValue != null ? `≈ ${formatCompactUsd(usdValue)}` : "—"}
@@ -2868,7 +2866,7 @@ function TopHolderRow({
 
 function OthersRow({ entry }: { entry: ApiAddressBalanceEntry }) {
   const balanceDash =
-    entry.balance != null ? Number(entry.balance) / DUFFS_PER_DASH : 0;
+    entry.balance != null ? Number(entry.balance) / SATOSHIS_PER_GBX : 0;
   const concentration =
     entry.concentration != null ? Number(entry.concentration) : 0;
   return (
@@ -2898,7 +2896,7 @@ function OthersRow({ entry }: { entry: ApiAddressBalanceEntry }) {
       </TableCell>
       <TableCell className="text-right">
         <span className="font-mono text-sm font-medium tabular-nums text-muted-foreground">
-          {formatCompact(balanceDash)} <DashIcon />
+          {formatCompact(balanceDash)} <GbxIcon />
         </span>
       </TableCell>
     </TableRow>

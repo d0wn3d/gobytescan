@@ -39,7 +39,7 @@ import { transactionsQueryOptions } from "@/lib/api/transactions";
 import { volumeHistoricalQueryOptions } from "@/lib/api/volume";
 import {
   formatCompactUsd,
-  formatDash,
+  formatGbx,
   formatRelativeTime,
   sumVOut,
 } from "@/lib/format";
@@ -148,7 +148,7 @@ export default function ClassicDashboardPage() {
       <div className="mb-8">
         <p className="text-sm text-muted-foreground">Welcome to #1</p>
         <h1 className="text-4xl font-extrabold tracking-tight">
-          <span className="text-accent">Dash</span> Blockchain Explorer
+          <span className="text-accent">GoByte</span> Blockchain Explorer
         </h1>
       </div>
 
@@ -265,7 +265,7 @@ export default function ClassicDashboardPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-bold">
-                    {formatDash(sumVOut(tx.vOut))}
+                    {formatGbx(sumVOut(tx.vOut))}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {tx.timestamp ? formatRelativeTime(tx.timestamp) : ""}

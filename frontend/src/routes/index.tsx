@@ -31,7 +31,7 @@ const ClassicDashboardPage = lazy(
 export const Route = createFileRoute("/")({
   component: DashboardRoute,
   head: () => ({
-    meta: [{ title: "Dashboard | Dashscan" }],
+    meta: [{ title: "Dashboard | GoByteScan" }],
   }),
   loader: ({ context }) => {
     const network = defaultNetwork;

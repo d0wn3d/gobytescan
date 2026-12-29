@@ -26,7 +26,7 @@ import {
 import type { ApiTransaction } from "@/lib/api/types";
 import {
   addressNetAmount,
-  formatDash,
+  formatGbx,
   formatRelativeTime,
   getTxTypeBadgeStyle,
   getTxTypeLabel,
@@ -129,7 +129,7 @@ const makeTxColumns = (address: string): ColumnDef<ApiTransaction>[] => [
     header: "Amount",
     cell: ({ row }) => {
       const net = addressNetAmount(row.original, address);
-      const duffs = Math.abs(net);
+      const satoshis = Math.abs(net);
       return (
         <span
           className={cn(
@@ -139,7 +139,7 @@ const makeTxColumns = (address: string): ColumnDef<ApiTransaction>[] => [
           )}
         >
           {net > 0 ? "+" : net < 0 ? "−" : ""}
-          {formatDash(duffs)}
+          {formatGbx(satoshis)}
         </span>
       );
     },
@@ -280,7 +280,7 @@ export default function ClassicAddressDetailPage({
                       maximumFractionDigits: 4,
                     })}
                   </span>
-                  <img src="/icons/dash.svg" alt="DASH" className="size-4" />
+                  <img src="/icons/gobyte.png" alt="GBX" className="size-4" />
                 </>
               }
             />
@@ -296,7 +296,7 @@ export default function ClassicAddressDetailPage({
                       maximumFractionDigits: 4,
                     })}
                   </span>
-                  <img src="/icons/dash.svg" alt="DASH" className="size-4" />
+                  <img src="/icons/gobyte.png" alt="GBX" className="size-4" />
                 </>
               }
             />
@@ -312,7 +312,7 @@ export default function ClassicAddressDetailPage({
                       maximumFractionDigits: 4,
                     })}
                   </span>
-                  <img src="/icons/dash.svg" alt="DASH" className="size-4" />
+                  <img src="/icons/gobyte.png" alt="GBX" className="size-4" />
                 </>
               }
             />
@@ -344,7 +344,7 @@ export default function ClassicAddressDetailPage({
           <CardHeader className="relative px-5 pb-2 sm:px-6">
             <div className="flex items-start gap-4">
               <div className="flex size-12 shrink-0 items-center justify-center rounded-full border border-accent/20 text-accent">
-                <img src="/icons/dash.svg" alt="" className="size-5" />
+                <img src="/icons/gobyte.png" alt="" className="size-5" />
               </div>
               <div>
                 <p className="text-[15px] font-medium text-muted-foreground">
@@ -358,7 +358,7 @@ export default function ClassicAddressDetailPage({
                         })
                       : "—"}
                   </span>
-                  <span className="text-muted-foreground">DASH</span>
+                  <span className="text-muted-foreground">GBX</span>
                 </CardTitle>
               </div>
             </div>
@@ -408,7 +408,7 @@ export default function ClassicAddressDetailPage({
                       {p.value.toLocaleString(undefined, {
                         maximumFractionDigits: 4,
                       })}{" "}
-                      DASH
+                      GBX
                     </span>
                     <span className="text-muted-foreground">
                       {new Date(p.timestamp).toLocaleString()}

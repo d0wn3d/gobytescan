@@ -30,7 +30,7 @@ export const Route = createFileRoute("/transactions/")({
   }) => ({ transaction_type, coinjoin, multisig, block_height }),
   component: TransactionsListRoute,
   head: () => ({
-    meta: [{ title: "Transactions | Dashscan" }],
+    meta: [{ title: "Transactions | GoByteScan" }],
   }),
   loader: ({
     context,

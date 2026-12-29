@@ -16,9 +16,6 @@ export const TRANSACTION_TYPE_VALUES = [
   "PROVIDER_UPDATE_REVOCATION",
   "COINBASE",
   "QUORUM_COMMITMENT",
-  "MASTERNODE_HARD_FORK_SIGNAL",
-  "ASSET_LOCK",
-  "ASSET_UNLOCK",
 ] as const;
 
 export type TransactionTypeFilter = (typeof TRANSACTION_TYPE_VALUES)[number];

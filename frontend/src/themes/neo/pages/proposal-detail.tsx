@@ -29,7 +29,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -288,7 +288,7 @@ export default function RedesignProposalDetailPage({
   const network = resolveNetworkFromChain(chainStats?.chain, storeNetwork);
   const currentHeight = blockData?.resultSet?.[0]?.height ?? 0;
   const masternodeCount = mnData?.pagination?.total ?? 0;
-  const requiredVotes = getRequiredVotes(masternodeCount);
+  const requiredVotes = getRequiredVotes(masternodeCount, network);
   const blockTimeMs = chainStats?.blockTime ?? null;
   const msUntilVoteCutoff = getMsUntilVotingDeadline(
     currentHeight,
@@ -600,8 +600,8 @@ export default function RedesignProposalDetailPage({
               </span>
               <CopyButton value={proposal.hash ?? hash} label="Proposal hash" />
               <ShareButton
-                title={`Dash proposal ${name}`}
-                text="Dash governance proposal details"
+                title={`GoByte proposal ${name}`}
+                text="GoByte governance proposal details"
                 iconOnly
               />
             </div>
@@ -613,7 +613,7 @@ export default function RedesignProposalDetailPage({
             <CardHeader>
               <CardDescription>Requested</CardDescription>
               <CardTitle className="text-2xl tabular-nums text-accent">
-                {amount != null ? amount.toLocaleString() : "—"} <DashIcon />
+                {amount != null ? amount.toLocaleString() : "—"} <GbxIcon />
               </CardTitle>
               <CardDescription>
                 {amount != null && usdPrice?.usd != null

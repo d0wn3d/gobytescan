@@ -21,7 +21,7 @@ import {
   Vote,
 } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -41,7 +41,7 @@ import {
 } from "@/lib/api/masternodes";
 import type { ApiProposalVote, ApiTransaction } from "@/lib/api/types";
 import {
-  DUFFS_PER_DASH,
+  SATOSHIS_PER_GBX,
   formatRelativeTime,
   getIp,
   sumVOut,
@@ -427,14 +427,14 @@ function MasternodeTransactions({ proTxHash }: { proTxHash: string }) {
       header: "Amount",
       align: "right",
       cell: (row) => {
-        const duffs =
+        const satoshis =
           row.amount != null ? Number(row.amount) : sumVOut(row.vOut);
-        const dash = duffs / DUFFS_PER_DASH;
+        const dash = satoshis / SATOSHIS_PER_GBX;
         const formatted = dash >= 1 ? dash.toFixed(2) : dash.toFixed(4);
         return (
           <div className="flex flex-col items-end gap-0.5">
             <span className="font-mono text-sm font-medium tabular-nums">
-              {formatted} <DashIcon />
+              {formatted} <GbxIcon />
             </span>
             <span className="whitespace-nowrap text-xs text-muted-foreground">
               {row.timestamp ? formatRelativeTime(row.timestamp) : "Pending"}
@@ -613,7 +613,7 @@ export default function RedesignMasternodeDetailPage({
                 <CopyButton value={mn.proTxHash} label="ProTx hash" />
                 <ShareButton
                   title={`Masternode ${ipHost}`}
-                  text="Dash masternode details"
+                  text="GoByte masternode details"
                   iconOnly
                 />
               </div>

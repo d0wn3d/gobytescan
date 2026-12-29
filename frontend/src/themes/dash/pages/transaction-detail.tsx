@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { transactionQueryOptions } from "@/lib/api/transactions";
 import type { ApiTransaction, ApiVIn, ApiVOut } from "@/lib/api/types";
-import { DUFFS_PER_DASH, formatDuffs, formatRelativeTime, txTypeNum } from "@/lib/format";
+import { SATOSHIS_PER_GBX, formatSatoshis, formatRelativeTime, txTypeNum } from "@/lib/format";
 import { appStore } from "@/lib/store";
 import { AddressLink } from "@/themes/dash/components/address-link";
 import { CopyButton } from "@/themes/dash/components/copy-button";
@@ -78,9 +78,9 @@ function deriveStatus(tx: ApiTransaction): {
   return { label: "Pending", tone: "warning", icon: Clock };
 }
 
-function formatDashAmount(value: number | null): string {
+function formatGbxAmount(value: number | null): string {
   if (value == null) return "—";
-  return (value / DUFFS_PER_DASH).toFixed(8);
+  return (value / SATOSHIS_PER_GBX).toFixed(8);
 }
 
 interface ClassicTransactionDetailPageProps {
@@ -120,7 +120,7 @@ export default function ClassicTransactionDetailPage({
   const hasInputs = !!tx.vIn && tx.vIn.length > 0 && !isCoinbase;
   const hasOutputs = !!tx.vOut && tx.vOut.length > 0;
 
-  const INPUTS_ON_LEFT = new Set(["PROVIDER_REGISTRATION", "COINBASE", "QUORUM_COMMITMENT", "ASSET_LOCK", "ASSET_UNLOCK"]);
+  const INPUTS_ON_LEFT = new Set(["PROVIDER_REGISTRATION", "COINBASE", "QUORUM_COMMITMENT"]);
   const inputsOnLeft = INPUTS_ON_LEFT.has(tx.type ?? "");
 
   const inputsSection = hasInputs ? (
@@ -347,11 +347,11 @@ function AmountValue({
   value: number | null;
   muted?: boolean;
 }) {
-  const amount = formatDashAmount(value);
+  const amount = formatGbxAmount(value);
   return (
     <span className={muted ? "text-muted-foreground" : undefined}>
       <span className="font-bold">{amount}</span>{" "}
-      <span className="text-muted-foreground">DASH</span>
+      <span className="text-muted-foreground">GBX</span>
     </span>
   );
 }
@@ -378,11 +378,11 @@ function IoSection({
   );
 }
 
-function DashAmountBadge({ value }: { value: number }) {
+function GbxAmountBadge({ value }: { value: number }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent/12 px-2.5 py-1 text-xs text-accent">
-      <span className="font-bold">{formatDuffs(value)}</span>
-      <img src="/images/dash-logo.svg" alt="" className="size-3.5" />
+      <span className="font-bold">{formatSatoshis(value)}</span>
+      <img src="/icons/gobyte.png" alt="" className="size-3.5" />
     </span>
   );
 }
@@ -409,7 +409,7 @@ function IoTable({ rows }: { rows: IoRow[] }) {
             <AddressLink address={row.address} />
           </div>
           {row.amount != null ? (
-            <DashAmountBadge value={row.amount} />
+            <GbxAmountBadge value={row.amount} />
           ) : (
             <span className="text-xs text-muted-foreground">—</span>
           )}

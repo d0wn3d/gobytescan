@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const SOCIAL_LINKS = [
   {
-    href: "https://github.com/pshenmic/dashscan",
+    href: "https://github.com/pshenmic/gobytescan",
     icon: "/icons/socials/github.svg",
     label: "GitHub",
   },
@@ -173,7 +173,7 @@ export default function Footer() {
         </div>
 
         <p className="m-0 text-sm text-muted-foreground">
-          {year} &copy; Dashscan
+          {year} &copy; GoByteScan
         </p>
       </div>
     </footer>

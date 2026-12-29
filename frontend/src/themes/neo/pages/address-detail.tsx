@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, Line, XAxis, YAxis } from "recharts";
-import { DashIcon } from "@/components/dash-icon";
+import { GbxIcon } from "@/components/gbx-icon";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -41,9 +41,9 @@ import {
 import type { ApiTransaction, ApiUtxoEntry } from "@/lib/api/types";
 import {
   addressNetAmount,
-  DUFFS_PER_DASH,
+  SATOSHIS_PER_GBX,
   formatCompact,
-  formatDuffs,
+  formatSatoshis,
   formatRelativeTime,
 } from "@/lib/format";
 import { appStore } from "@/lib/store";
@@ -267,7 +267,7 @@ export default function RedesignAddressDetailPage({
     let cumOut = 0;
     return ordered.map((t) => {
       const net = addressNetAmount(t, address);
-      const value = Math.abs(net) / DUFFS_PER_DASH;
+      const value = Math.abs(net) / SATOSHIS_PER_GBX;
       if (net > 0) cumIn += value;
       else if (net < 0) cumOut += value;
       return {
@@ -395,8 +395,8 @@ export default function RedesignAddressDetailPage({
       align: "right",
       cell: (row) => {
         const dir = direction(row);
-        const duffs = Math.abs(addressNetAmount(row, address));
-        const dash = duffs / DUFFS_PER_DASH;
+        const satoshis = Math.abs(addressNetAmount(row, address));
+        const dash = satoshis / SATOSHIS_PER_GBX;
         const formatted = dash >= 1 ? dash.toFixed(2) : dash.toFixed(4);
         const tone =
           dir === "in"
@@ -411,7 +411,7 @@ export default function RedesignAddressDetailPage({
               className={cn("font-mono text-sm font-medium tabular-nums", tone)}
             >
               {sign}
-              {formatted} <DashIcon />
+              {formatted} <GbxIcon />
             </span>
             <span className="whitespace-nowrap text-xs text-muted-foreground">
               {row.timestamp ? formatRelativeTime(row.timestamp) : "Pending"}
@@ -465,7 +465,7 @@ export default function RedesignAddressDetailPage({
                         maximumFractionDigits: 4,
                       })
                     : "—"}{" "}
-                  <DashIcon className="inline" />
+                  <GbxIcon className="inline" />
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -488,7 +488,7 @@ export default function RedesignAddressDetailPage({
                           maximumFractionDigits: 2,
                         })
                       : "—"}{" "}
-                    <DashIcon className="inline" />
+                    <GbxIcon className="inline" />
                   </span>
                 </div>
                 <div className="flex flex-col gap-1 rounded-xl border border-border/60 bg-card/60 p-3 backdrop-blur-sm">
@@ -501,7 +501,7 @@ export default function RedesignAddressDetailPage({
                           maximumFractionDigits: 2,
                         })
                       : "—"}{" "}
-                    <DashIcon className="inline" />
+                    <GbxIcon className="inline" />
                   </span>
                 </div>
                 <div className="flex flex-col gap-1 rounded-xl border border-border/60 bg-card/60 p-3 backdrop-blur-sm">
@@ -556,7 +556,7 @@ export default function RedesignAddressDetailPage({
                   {balanceDash.toLocaleString(undefined, {
                     maximumFractionDigits: 4,
                   })}{" "}
-                  <DashIcon />
+                  <GbxIcon />
                 </>
               ) : (
                 "—"
@@ -763,7 +763,7 @@ function AddressNoHistory({ address }: { address: string }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem("dashscan:recent-searches");
+      const raw = window.localStorage.getItem("gobytescan:recent-searches");
       if (!raw) return;
       const parsed = JSON.parse(raw) as Array<{
         category: string;
@@ -800,7 +800,7 @@ function AddressNoHistory({ address }: { address: string }) {
         <div className="relative flex flex-col items-center gap-3">
           <QrIllustration value={address} />
           <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-            Scan to send <DashIcon className="inline size-3" />
+            Scan to send <GbxIcon className="inline size-3" />
           </span>
         </div>
         <div className="relative flex flex-1 flex-col gap-4">
@@ -810,7 +810,7 @@ function AddressNoHistory({ address }: { address: string }) {
             </h2>
             <p className="text-sm text-muted-foreground">
               This address has a zero balance and no transactions. Share it,
-              scan the QR to receive Dash, or jump to a similar address from
+              scan the QR to receive GBX, or jump to a similar address from
               your history.
             </p>
           </div>
@@ -923,7 +923,7 @@ function AddressUtxosCard({
   const total = data?.pagination?.total ?? 0;
   if (!isFetching && utxos.length === 0) return null;
   const totalPages = Math.max(1, Math.ceil(total / UTXO_PAGE_SIZE));
-  const sumDuffs = utxos.reduce((s, u) => s + Number(u.amount), 0);
+  const sumSatoshis = utxos.reduce((s, u) => s + Number(u.amount), 0);
 
   return (
     <Card>
@@ -953,7 +953,7 @@ function AddressUtxosCard({
           ) : utxos.length === 0 ? (
             <EmptyState title="No UTXOs" />
           ) : (
-            <UtxosTable utxos={utxos} sumDuffs={sumDuffs} />
+            <UtxosTable utxos={utxos} sumSatoshis={sumSatoshis} />
           )}
         </div>
         {totalPages > 1 && (
@@ -992,16 +992,16 @@ function AddressUtxosCard({
 
 function UtxosTable({
   utxos,
-  sumDuffs,
+  sumSatoshis,
 }: {
   utxos: ApiUtxoEntry[];
-  sumDuffs: number;
+  sumSatoshis: number;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
       {utxos.map((u) => {
-        const amountDuffs = Number(u.amount);
-        const share = sumDuffs > 0 ? (amountDuffs / sumDuffs) * 100 : 0;
+        const amountSatoshis = Number(u.amount);
+        const share = sumSatoshis > 0 ? (amountSatoshis / sumSatoshis) * 100 : 0;
         return (
           <Link
             key={`${u.prevTxHash}-${u.vOutIndex}`}
@@ -1027,7 +1027,7 @@ function UtxosTable({
               </div>
             </div>
             <span className="shrink-0 font-mono text-sm font-medium tabular-nums text-accent">
-              {formatDuffs(amountDuffs)} <DashIcon />
+              {formatSatoshis(amountSatoshis)} <GbxIcon />
             </span>
           </Link>
         );

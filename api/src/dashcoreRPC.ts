@@ -154,11 +154,14 @@ export interface GovernanceInfoRPC {
   governanceminquorum: number;
   proposalfee: number;
   superblockcycle: number;
-  superblockmaturitywindow: number;
   lastsuperblock: number;
   nextsuperblock: number;
-  fundingthreshold: number;
-  governancebudget: number;
+}
+
+function isMethodNotFound(e: any): boolean {
+  const code = e?.code ?? e?.error?.code;
+  const message = String(e?.message ?? e?.error?.message ?? '').toLowerCase();
+  return code === -32601 || message.includes('method not found');
 }
 
 export class DashCoreRPC {
@@ -187,7 +190,7 @@ export class DashCoreRPC {
         return handlerResponse;
       }
 
-      console.error(`Dash Core RPC request error (${method}, ${args})`, e);
+      console.error(`GoByte Core RPC request error (${method}, ${args})`, e);
       throw new ServiceNotAvailableError(e.code);
     }
   }
@@ -251,11 +254,45 @@ export class DashCoreRPC {
   }
 
   async getDeploymentInfo(): Promise<DeploymentInfoRPC> {
-    return this.callMethod('getDeploymentInfo', []);
+    // GoByte 0.16.2.x predates getdeploymentinfo; derive the same shape from
+    // getblockchaininfo's softforks / bip9_softforks fields.
+    return this.callMethod('getdeploymentinfo', [], async (e: any) => {
+      if (!isMethodNotFound(e)) return undefined;
+      const info = await this.callMethod('getblockchaininfo', []);
+      const deployments: Record<string, DeploymentRPC> = {};
+
+      for (const [id, sf] of Object.entries<any>(info.bip9_softforks ?? {})) {
+        deployments[id] = {
+          type: 'bip9',
+          active: sf.status === 'active',
+          bip9: {
+            status: sf.status,
+            since: sf.since ?? 0,
+          },
+        };
+      }
+
+      for (const sf of info.softforks ?? []) {
+        if (sf?.id != null) {
+          deployments[sf.id] = {
+            type: 'buried',
+            active: !!sf.reject?.status,
+          };
+        }
+      }
+
+      return {
+        hash: info.bestblockhash,
+        height: info.blocks,
+        deployments,
+      };
+    });
   }
 
   async getMasternodePayments(blockHash: string): Promise<MasternodePaymentsRPC[]> {
-    return this.callMethod('masternode', ['payments', blockHash]);
+    // Not every GoByte 0.16 build exposes `masternode payments`; block reward
+    // calculation degrades to no masternode/platform breakdown rather than 503.
+    return this.callMethod('masternode', ['payments', blockHash], () => []);
   }
 
   async getUtxoInfo(): Promise<UtxoInfoRPC> {
