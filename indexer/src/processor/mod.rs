@@ -103,10 +103,12 @@ impl BlockProcessor {
         }
 
         let raw_block = self.rpc.get_block_raw(hash).await?;
-        let height = p2p_converter::extract_block_height_from_cbtx(&raw_block)
-            .ok_or_else(|| BlockIndexError::UnexpectedError(
-                format!("Block {hash} has no cbTx height — cannot determine block height from raw block")
-            ))?;
+        // GoByte only carries a cbTx height in the coinbase from DIP3 activation
+        // onward; early blocks (including genesis) fall back to `getblock`.
+        let height = match p2p_converter::extract_block_height_from_cbtx(&raw_block) {
+            Some(height) => height,
+            None => self.rpc.get_block(hash).await?.height,
+        };
         let block = p2p_converter::convert_block(&raw_block, height, self.network);
         self.process_block(&mut client, block).await?;
 

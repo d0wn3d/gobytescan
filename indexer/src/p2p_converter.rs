@@ -1,8 +1,8 @@
-use dashcore::address::Address;
 use dashcore::blockdata::transaction::special_transaction::{TransactionPayload, TransactionType};
 use dashcore::consensus::encode;
 use dashcore::Network;
 
+use crate::gobyte;
 use crate::rpc::{Block, CbTx, ScriptPubKey, ScriptSig, Transaction, Vin, Vout};
 use crate::utils::script::ScriptUtils;
 
@@ -12,7 +12,7 @@ pub fn convert_block(
     network: Network,
 ) -> Block {
     let header = &raw.header;
-    let hash_str = header.block_hash().to_string();
+    let hash_str = gobyte::block_hash(header).to_string();
     let prev = header.prev_blockhash.to_string();
     let prev_hash = if prev.chars().all(|c| c == '0') {
         None
@@ -88,9 +88,7 @@ pub fn convert_transaction(
             let is_standard = output.script_pubkey.is_p2pkh() || output.script_pubkey.is_p2sh();
 
             let address = if is_standard {
-                Address::from_script(&output.script_pubkey, network)
-                    .ok()
-                    .map(|a| a.to_string())
+                gobyte::address_from_script(&output.script_pubkey, network)
             } else {
                 None
             };

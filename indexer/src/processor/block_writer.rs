@@ -11,7 +11,7 @@ use serde_json::Value;
 use tracing::{error, info};
 
 /// Max concurrent `getrawtransaction` calls during the RPC fallback path.
-/// Local Dash Core handles dozens of parallel JSON-RPC requests fine; this
+/// Local GoByte Core handles dozens of parallel JSON-RPC requests fine; this
 /// just bounds memory and avoids pathological fan-out when a batch spends
 /// hundreds of pre-indexed outputs.
 const RPC_FALLBACK_CONCURRENCY: usize = 32;
@@ -677,11 +677,7 @@ impl BlockProcessor {
                     .iter()
                     .map(|&(h, v)| input_amounts.get(&(h.clone(), v)).copied())
                     .sum();
-                // AssetUnlocks spend no inputs; their fee is in the payload.
-                if let Some(fee) = tx.asset_unlock_fee() {
-                    bucket.fees += fee;
-                    bucket.fee_tx_count += 1;
-                } else if let (false, Some(spent)) = (inputs.is_empty(), spent) {
+                if let (false, Some(spent)) = (inputs.is_empty(), spent) {
                     let created: i64 = tx.vout.iter().map(|vout| to_sat(vout.value)).sum();
                     bucket.fees += spent - created;
                     bucket.fee_tx_count += 1;

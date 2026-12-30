@@ -43,18 +43,27 @@ pub struct MasternodeEntry {
     pub address: Option<String>,
     #[serde(default)]
     pub addresses: Option<MasternodeAddresses>,
+    #[serde(default)]
     pub payee: String,
+    #[serde(default)]
     pub status: String,
-    #[serde(rename = "type")]
+    #[serde(rename = "type", default = "default_mn_type")]
     pub mn_type: String,
+    #[serde(default)]
     pub pospenaltyscore: i32,
-    #[serde(rename = "consecutivePayments")]
+    #[serde(rename = "consecutivePayments", default)]
     pub consecutive_payments: i32,
+    #[serde(default)]
     pub lastpaidtime: i64,
+    #[serde(default)]
     pub lastpaidblock: i32,
+    #[serde(default)]
     pub owneraddress: String,
+    #[serde(default)]
     pub votingaddress: String,
+    #[serde(default)]
     pub collateraladdress: String,
+    #[serde(default)]
     pub pubkeyoperator: String,
     /// Collateral outpoint (`txid-vout`); populated from the response map key.
     #[serde(default)]
@@ -65,6 +74,10 @@ pub struct MasternodeEntry {
     pub platform_p2p_port: Option<i32>,
     #[serde(rename = "platformHTTPPort", default)]
     pub platform_http_port: Option<i32>,
+}
+
+fn default_mn_type() -> String {
+    "Regular".to_string()
 }
 
 #[derive(Deserialize, Debug)]
@@ -82,7 +95,7 @@ pub struct CbTx {
     pub version: i32,
     pub height: i32,
 
-    #[serde(rename = "merkleRootMNList")]
+    #[serde(rename = "merkleRootMNList", default)]
     pub merkle_root_mn_list: String,
 
     // v2
@@ -448,13 +461,21 @@ impl DashRpcClient {
     /// `getislocks` — `(txid, islock_hex)` for each txid that has a lock.
     /// Core accepts at most 100 txids per call.
     pub async fn get_islocks(&self, txids: &[String]) -> Result<Vec<(String, String)>, RpcError> {
-        let result = self
+        let result = match self
             .call("getislocks", vec![Value::from(txids.to_vec())])
-            .await?;
+            .await
+        {
+            Ok(result) => result,
+            // GoByte Core 0.16.2.x has no getislocks RPC (it predates the
+            // backport); treat it as "no locks available" instead of failing
+            // the whole mempool sync.
+            Err(e) if e.code == -32601 => return Ok(Vec::new()),
+            Err(e) => return Err(e),
+        };
 
-        let entries = result
-            .as_array()
-            .ok_or_else(|| RpcError { code: 0, message: "getislocks: expected array".to_string() })?;
+        let Some(entries) = result.as_array() else {
+            return Ok(Vec::new());
+        };
 
         Ok(entries
             .iter()
@@ -475,7 +496,7 @@ impl DashRpcClient {
             .and_then(|v| v.as_i64())
             .expect("Blockchain info missing 'blocks' field");
 
-        warn!(chain, blocks, "Connected to Dash Core");
+        warn!(chain, blocks, "Connected to GoByte Core");
 
         Ok(())
     }
