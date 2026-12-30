@@ -19,11 +19,12 @@ export const GOVERNANCE_MIN_QUORUM = {
   testnet: 1,
 }
 
-// GoByte has no nSuperblockMaturityWindow; the dashboard/proposal UI treats the
-// voting deadline as this many blocks before the next superblock.
+// Voting closes when the masternodes start proposing the superblock's payments.
+// GoByte Core has no RPC field for it: Sentinel sets it, see
+// is_govobj_maturity_phase() in https://github.com/gobytecoin/sentinel.
 export const VOTING_DEADLINE_BLOCKS_BEFORE_SB = {
-  mainnet: 1728,
-  testnet: 2,
+  mainnet: 1662,
+  testnet: 24,
 }
 
 export const GEOIP_DB_PATH = process.env.GEOIP_DB_PATH ?? 'geoip/dbip-city-ipv4.mmdb'
@@ -79,6 +80,11 @@ export const XPUB_CACHE_LIFE_TIME = 1000 * 60 * 60;
 // running, so a rolling deploy rescans instead of misreading them.
 export const XPUB_CACHE_VERSION = 2;
 
+export const NESTEX_API_URL = process.env.NESTEX_API_URL ?? 'https://api.nestex.one';
+// A page holds 100 trades. GBX has about 800 a day, so 24h take about 9 pages.
+export const NESTEX_MAX_TRADE_PAGES = 30;
+// 5m
+export const MARKET_TICKER_LIFE_TIME = 1000 * 60 * 5;
 // 1h
 export const MARKET_CACHE_LIFE_TIME = 1000 * 60 * 60;
 // 24h.

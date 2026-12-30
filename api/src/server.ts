@@ -3,7 +3,7 @@ import metricsPlugin from 'fastify-metrics';
 import {DashCoreRPC} from "./dashcoreRPC";
 import { Knex } from 'knex';
 import Redis from 'ioredis';
-import { getKnex, getRedis } from './utils';
+import { getKnex, getRedis, getUtxoInfo } from './utils';
 import cors from '@fastify/cors';
 import compress from '@fastify/compress';
 import sse from '@fastify/sse';
@@ -105,7 +105,10 @@ export const start = async (): Promise<FastifyInstance> => {
   const cache = new Cache(redis)
 
   const geoIPService = new GeoIPService();
-  const marketService = new MarketService(cache);
+  const marketService = new MarketService(
+    cache,
+    async () => (await getUtxoInfo(dashcoreRPC, cache)).total_amount,
+  );
 
   const preCacheUtxoInfo = await dashcoreRPC.getUtxoInfo()
 

@@ -245,11 +245,11 @@ export class DashCoreRPC {
           'Content-Type': 'application/json',
           Authorization: `Basic ${auth}`,
         },
-        body: JSON.stringify({method, params, id: 'dashscan'}),
+        body: JSON.stringify({method, params, id: 'gobytescan'}),
         signal: AbortSignal.timeout(Number(process.env.CORE_RPC_TIMEOUT) || 300000),
       });
     } catch (e) {
-      console.error(`Dash Core RPC request error (${method})`, e);
+      console.error(`GoByte Core RPC request error (${method})`, e);
       throw new ServiceNotAvailableError(0);
     }
 
@@ -262,7 +262,7 @@ export class DashCoreRPC {
     }
 
     if (!response.ok || body == null) {
-      console.error(`Dash Core RPC request error (${method}): HTTP ${response.status}`);
+      console.error(`GoByte Core RPC request error (${method}): HTTP ${response.status}`);
       throw new ServiceNotAvailableError(response.status);
     }
 
@@ -368,8 +368,8 @@ export class DashCoreRPC {
   }
 
   async getMasternodePayments(blockHash: string): Promise<MasternodePaymentsRPC[]> {
-    // Not every GoByte 0.16 build exposes `masternode payments`; block reward
-    // calculation degrades to no masternode/platform breakdown rather than 503.
+    // GoByte Core 0.16 has no `masternode payments`; BlockReward then works the
+    // share out from the coinbase.
     return this.callMethod('masternode', ['payments', blockHash], () => []);
   }
 

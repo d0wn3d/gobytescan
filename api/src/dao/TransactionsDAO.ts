@@ -1,7 +1,6 @@
 import {Knex} from 'knex';
 import Transaction from '../models/Transaction';
 import TransactionStats from '../models/TransactionStats';
-import AssetStats from '../models/AssetStats';
 import PaginatedResultSet from '../models/PaginatedResultSet';
 import SeriesData from '../models/SeriesData';
 import {TransactionType} from "../enums/TransactionType";
@@ -730,11 +729,6 @@ export default class TransactionsDAO {
     const [row] = rows;
 
     return new PaginatedResultSet(rows.map(Transaction.fromRow), page, limit, row?.total_count ?? -1);
-  }
-
-  // GoByte 0.16 has no Evolution Platform asset lock/unlock transaction types.
-  getAssetLockStats = async (_start: Date, _end: Date): Promise<AssetStats> => {
-    return AssetStats.fromRow({});
   }
 
   // Whole hours come from chain_stats_hourly (V32); the partial hours at each

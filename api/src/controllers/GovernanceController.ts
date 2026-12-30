@@ -154,8 +154,7 @@ export default class GovernanceController {
     const nextSuperblockTimeSec = Math.floor(nextSuperblockTimeMs / 1000)
 
     const avgBlockMs = cycleMs / governanceInfo.superblockcycle
-    // GoByte has no superblockmaturitywindow RPC field; use its voting deadline cutoff.
-    const votingDeadlineBlocks = VOTING_DEADLINE_BLOCKS_BEFORE_SB[NETWORK] ?? 1728
+    const votingDeadlineBlocks = VOTING_DEADLINE_BLOCKS_BEFORE_SB[NETWORK]
     const votingDeadline = new Date(nextSuperblockTimeMs - votingDeadlineBlocks * avgBlockMs)
 
     const proposals = allProposals.filter(p =>
