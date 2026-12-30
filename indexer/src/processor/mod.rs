@@ -109,7 +109,7 @@ impl BlockProcessor {
             Some(height) => height,
             None => self.rpc.get_block(hash).await?.height,
         };
-        let block = p2p_converter::convert_block(&raw_block, height, self.network);
+        let block = p2p_converter::convert_block(&raw_block, hash, height, self.network);
         self.process_block(&mut client, block).await?;
 
         Ok(Some(hash.to_string()))
