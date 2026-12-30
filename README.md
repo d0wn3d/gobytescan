@@ -233,7 +233,7 @@ required and fail fast if missing; `.env.example` documents every value.
 | `REDIS_URL` | Required. Host `redis` with the `local-redis` profile |
 | `NETWORK` | `mainnet` or `testnet` |
 | `CORE_RPC_*`, `CORE_ZMQ_URL`, `CORE_P2P_*` | GoByte Core connection |
-| `CORE_CHAIN` | `local-gobytecore` only — `main`/`test`/`regtest`; must agree with `NETWORK` |
+| `CORE_CHAIN` | `local-gobytecore` only — `main` or `test`; must agree with `NETWORK` |
 | `POSTGRES_USER` / `_PASSWORD` / `_DB` | `local-db` only; must agree with `DATABASE_URL` |
 | `API_PORT` | Host port published by haproxy (default `3005`) |
 | `API_REPLICAS` | Number of api containers (default `4`) |

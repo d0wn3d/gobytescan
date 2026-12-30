@@ -48,6 +48,7 @@ impl BlockProcessor {
         if db_height >= chain_height {
             info!(chain_height, db_height, "Already up to date");
             self.sync_masternodes().await?;
+            self.sync_chain_locks().await?;
             return Ok(chain_height);
         }
 
@@ -181,7 +182,7 @@ impl BlockProcessor {
         }
 
         // ── Consumer loop: drain merged stream, accumulate, flush on batch full.
-        // A ChainLock covers its block and everything below it, back to DIP8.
+        // Locks that arrive from here on are marked by sync_chain_locks below.
         let chainlocked = chainlock_activation_height(network)
             ..=self.rpc.get_best_chainlock_height().await?.unwrap_or(-1);
 
@@ -257,17 +258,7 @@ impl BlockProcessor {
 
         self.sync_masternodes().await?;
 
-        let backfill_client = self.db.begin().await?;
-        let backfilled = self
-            .db
-            .backfill_chain_locks(&**backfill_client, *chainlocked.start(), *chainlocked.end())
-            .await?;
-        if backfilled > 0 {
-            info!(
-                rows = backfilled,
-                "Backfilled chain locks for previously unlocked transactions"
-            );
-        }
+        self.sync_chain_locks().await?;
 
         info!(chain_height, indexed, "Catch-up complete");
         Ok(chain_height)

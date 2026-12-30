@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { addressPatterns } from "@/lib/address-pattern";
 import type { Network } from "@/lib/store";
 
 export type SearchKind = "block" | "transaction" | "masternode" | "address";
@@ -10,10 +11,6 @@ export type SearchEntry = {
 };
 
 const storageKey = "gobytescan:recent-searches:v1";
-const addressPatterns = {
-  mainnet: /^[G5][1-9A-HJ-NP-Za-km-z]{25,33}$/,
-  testnet: /^[n9][1-9A-HJ-NP-Za-km-z]{25,33}$/,
-};
 const hashPattern = /^[0-9a-fA-F]{64}$/;
 const paths = {
   block: "blocks",

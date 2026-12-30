@@ -273,9 +273,8 @@ async fn main() {
     // Channel for ZMQ rawchainlock notifications: locked block height
     let (rawchainlock_tx, rawchainlock_rx) = mpsc::channel::<i32>(32);
 
-    // Spawn ZMQ listeners when a GoByte Core ZMQ endpoint is configured.
-    // GoByte Core 0.16.x release builds are typically compiled without ZMQ,
-    // in which case the polling loop below drives indexing.
+    // ZMQ is optional, for nodes built or run without it: the polling loop
+    // below then drives indexing, only a little later.
     if let Some(zmq_url) = config.zmq_url.clone() {
         let block_url = zmq_url.clone();
         tokio::spawn(async move {
@@ -406,7 +405,7 @@ async fn continuous_indexing(
                 }
             }
             Some(height) = rawchainlock_rx.recv() => {
-                if let Err(e) = processor.apply_chain_lock(height).await {
+                if let Err(e) = processor.apply_chain_lock(height.into()).await {
                     error!("Failed to apply chain lock: {e}");
                 }
             }
@@ -453,6 +452,10 @@ async fn index_new_blocks(processor: &BlockProcessor, config: &Config) {
     let tip = processor.db.get_max_block_height().await.unwrap_or(0) as i32;
     if let Err(e) = processor.sync_governance(tip).await {
         error!("Failed to sync governance: {}", e);
+    }
+
+    if let Err(e) = processor.sync_chain_locks().await {
+        error!("Failed to sync chain locks: {}", e);
     }
 }
 

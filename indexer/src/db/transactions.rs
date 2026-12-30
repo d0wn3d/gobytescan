@@ -229,36 +229,17 @@ impl Database {
     }
 
     /// Set `chain_locked = TRUE` for the transactions in blocks `from..=to` that aren't already locked.
-    pub async fn backfill_chain_locks(
+    pub async fn set_chain_locked(
         &self,
         client: &impl GenericClient,
         from: i64,
         to: i64,
     ) -> Result<u64, PoolError> {
-        if to < from {
-            return Ok(0);
-        }
-
         let updated = client
             .execute(
                 "UPDATE transactions SET chain_locked = TRUE \
                  WHERE block_height BETWEEN $1 AND $2 AND chain_locked = FALSE",
                 &[&(from as i32), &(to as i32)],
-            )
-            .await?;
-        Ok(updated)
-    }
-
-    /// Set `chain_locked = TRUE` for all transactions at the given block height.
-    pub async fn set_chain_locked_for_block(
-        &self,
-        client: &impl GenericClient,
-        block_height: i32,
-    ) -> Result<u64, PoolError> {
-        let updated = client
-            .execute(
-                "UPDATE transactions SET chain_locked = TRUE WHERE block_height = $1",
-                &[&block_height],
             )
             .await?;
         Ok(updated)

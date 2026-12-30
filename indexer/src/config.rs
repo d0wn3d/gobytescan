@@ -50,7 +50,9 @@ pub fn superblock_start_height(network: Network) -> i64 {
 pub fn chainlock_activation_height(network: Network) -> i64 {
     match network {
         Network::Mainnet => 798336,
-        _ => 0,
+        Network::Testnet => 700,
+        Network::Devnet => 2,
+        Network::Regtest => 432,
     }
 }
 

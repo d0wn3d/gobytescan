@@ -41,7 +41,9 @@ pub fn push_header_hashes(headers: &[dashcore::block::Header], hashes: &mut Vec<
 pub fn message_magic(network: Network) -> u32 {
     match network {
         Network::Mainnet => u32::from_le_bytes([0x1a, 0xb2, 0xc3, 0xd4]),
-        Network::Testnet | Network::Devnet => u32::from_le_bytes([0xd1, 0x2b, 0xb3, 0x7a]),
+        Network::Testnet => u32::from_le_bytes([0xd1, 0x2b, 0xb3, 0x7a]),
+        // As in 0.16.2.x. Core's develop branch uses the testnet value.
+        Network::Devnet => u32::from_le_bytes([0x2e, 0xca, 0xff, 0xce]),
         Network::Regtest => u32::from_le_bytes([0xa1, 0xb3, 0xd5, 0x7b]),
     }
 }

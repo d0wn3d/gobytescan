@@ -1,8 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { payoutAddress } from "@/lib/payout-address";
+import { Route as addressesRoute } from "@/routes/addresses";
+import { Route as transactionRoute } from "@/routes/transactions.$hash";
 import { searchHint } from "@/themes/dash/lib/search-history";
 
 describe("GoByte addresses", () => {
+  it("keeps GoByte addresses in the URL of the address and transaction pages", () => {
+    for (const address of [
+      "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
+      "n4rAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    ]) {
+      for (const route of [addressesRoute, transactionRoute]) {
+        const schema = route.options.validateSearch as unknown as {
+          parse: (search: object) => { address?: string };
+        };
+        expect(schema.parse({ address }).address).toBe(address);
+        expect(
+          schema.parse({ address: "XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u" })
+            .address,
+        ).toBeUndefined();
+      }
+    }
+  });
+
   // Outputs of mainnet block 1692000, addresses as reported by GoByte Core.
   it.each([
     [
